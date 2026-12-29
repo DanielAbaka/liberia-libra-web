@@ -8,6 +8,8 @@
  * Entry IDs: from the form HTML embedded question model (or “Get pre-filled link” if Google changes the page).
  */
 
+import { submitConfirmedGoogleForm } from "../lib/submitConfirmedGoogleForm.js";
+
 export const GOOGLE_FORM_ICT_ENROLLMENT = {
   actionUrl:
     "https://docs.google.com/forms/d/e/1FAIpQLSdu9Qi91o8KiQKbPcPFXRiB87KBZQZZQH9SrX_QqxDvihh6zw/formResponse",
@@ -54,21 +56,13 @@ export function isGoogleIctEnrollmentConfigured() {
  * }} fields
  */
 export async function submitGoogleIctEnrollmentDirect(fields) {
-  const { actionUrl, entries } = GOOGLE_FORM_ICT_ENROLLMENT;
-  const fd = new FormData();
-  fd.set(entries.program, fields.program);
-  fd.set(entries.trainingLevel, fields.trainingLevel);
-  fd.set(entries.trainingCourse, fields.trainingCourse);
-  fd.set(entries.fullName, fields.fullName);
-  fd.set(entries.email, fields.email);
-  if (isEntryId(entries.phone)) {
-    fd.set(entries.phone, fields.phone || "");
-  }
-  fd.set(entries.message, fields.message.trim());
-  await fetch(actionUrl, {
-    method: "POST",
-    body: fd,
-    mode: "no-cors",
+  return submitConfirmedGoogleForm("ict", {
+    program: fields.program,
+    trainingLevel: fields.trainingLevel,
+    trainingCourse: fields.trainingCourse,
+    fullName: fields.fullName,
+    email: fields.email,
+    phone: fields.phone || "",
+    message: fields.message.trim(),
   });
-  return { ok: true };
 }

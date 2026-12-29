@@ -9,6 +9,13 @@ import { BlogPage } from "./pages/BlogPage.jsx";
 import { GalleryPage } from "./pages/GalleryPage.jsx";
 import { ContactPage } from "./pages/ContactPage.jsx";
 import { ScholarshipPage } from "./pages/ScholarshipPage.jsx";
+import { PrivacyPage } from "./pages/PrivacyPage.jsx";
+import { FaqPage } from "./pages/FaqPage.jsx";
+import { PayPage } from "./pages/PayPage.jsx";
+import { TermsPage } from "./pages/TermsPage.jsx";
+import { CertificatesPage } from "./pages/CertificatesPage.jsx";
+import { BlogPostPage } from "./pages/BlogPostPage.jsx";
+import { StatsPage } from "./pages/StatsPage.jsx";
 import { NotFoundPage } from "./pages/NotFoundPage.jsx";
 
 export default function App() {
@@ -23,8 +30,14 @@ export default function App() {
         <Route path="portfolio" element={<PortfolioPage />} />
         <Route path="gallery" element={<GalleryPage />} />
         <Route path="blog" element={<BlogPage />} />
+        <Route path="blog/:slug" element={<BlogPostPage />} />
         <Route path="contact" element={<ContactPage />} />
-        <Route path="*" element={<NotFoundPage />} />
+        <Route path="privacy" element={<PrivacyPage />} />
+        <Route path="faq" element={<FaqPage />} />
+        <Route path="pay" element={<PayPage />} />
+        <Route path="terms" element={<TermsPage />} />
+        <Route path="certificates" element={<CertificatesPage />} />
+        <Route path="stats" element={<StatsPage />} />
       </Route>
     </Routes>
   );

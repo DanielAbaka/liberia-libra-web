@@ -55,6 +55,8 @@
  *   entry.* — use the one that matches the field you want.
  */
 
+import { submitConfirmedGoogleForm } from "../lib/submitConfirmedGoogleForm.js";
+
 export const GOOGLE_FORM_DIRECT_POST = {
   actionUrl:
     "https://docs.google.com/forms/d/e/1FAIpQLSd5i4Pfd8QU4HCgQVUyNZw1LwehwmWUsZz0L7Offxkym4nXNA/formResponse",
@@ -82,24 +84,17 @@ export function isGoogleFormDirectConfigured() {
 
 /**
  * @param {{ name: string, email: string, phone: string, message: string }} fields
+ * @returns {Promise<{ ok: true } | { ok: false, error: string }>}
  */
 export async function submitGoogleFormDirect(fields) {
-  const { actionUrl, entries } = GOOGLE_FORM_DIRECT_POST;
-  const fd = new FormData();
-  fd.set(entries.name, fields.name);
-  fd.set(entries.email, fields.email);
-  if (isEntryId(entries.phone)) {
-    fd.set(entries.phone, fields.phone);
-  }
   let messageBody = fields.message;
-  if (!isEntryId(entries.phone) && String(fields.phone || "").trim()) {
+  if (!isEntryId(GOOGLE_FORM_DIRECT_POST.entries.phone) && String(fields.phone || "").trim()) {
     messageBody = `${fields.message}\n\nPhone: ${fields.phone.trim()}`;
   }
-  fd.set(entries.message, messageBody);
-  await fetch(actionUrl, {
-    method: "POST",
-    body: fd,
-    mode: "no-cors",
+  return submitConfirmedGoogleForm("contact", {
+    name: fields.name,
+    email: fields.email,
+    phone: fields.phone,
+    message: messageBody,
   });
-  return { ok: true };
 }

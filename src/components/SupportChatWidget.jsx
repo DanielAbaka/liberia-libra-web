@@ -1,48 +1,24 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { PRIMARY_PHONE } from "../data/companyContact.js";
+import { telHref, whatsappHref } from "../lib/contactLinks.js";
+import {
+  answerLibraQuestion,
+  LIBRA_AGENT_SUGGESTIONS,
+} from "../lib/libraAgent.js";
 
 const SUPPORT_EMAIL = "liberialibrainc@gmail.com";
 
 const INITIAL_BOT =
-  "Hi — quick answers and links are below. For a detailed request, send us a message and we’ll follow up.";
-
-const FAQ = [
-  {
-    id: "hours",
-    prompt: "Office hours?",
-    reply:
-      "Office hours: Mon–Fri 8:00–17:00 · Sat 9:00–14:00. Use Contact for urgent requests.",
-  },
-  {
-    id: "training",
-    prompt: "Training programs?",
-    reply:
-      "We offer ICT, Vocational, and Professional tracks—see curriculum, cost, duration, and schedule on the Training page.",
-    link: { to: "/training", label: "Open training" },
-  },
-  {
-    id: "scholarship",
-    prompt: "Scholarships?",
-    reply:
-      "See donor partners and submit a scholarship application on the Scholarship page. We follow up after review.",
-    link: { to: "/scholarship", label: "Scholarships" },
-  },
-  {
-    id: "quote",
-    prompt: "Request a quote?",
-    reply:
-      "Tell us what you need on the Services page (View details) or go straight to Contact.",
-    link: { to: "/contact", label: "Contact us" },
-  },
-];
+  "Hi — I can answer from the official Liberia Libra information sheet. Ask about fees, courses, payment, enrollment, location, or contact details.";
 
 export function SupportChatWidget() {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState("");
-  const [sent, setSent] = useState(false);
   const [messages, setMessages] = useState(() => [
     { role: "bot", text: INITIAL_BOT },
   ]);
+  const [context, setContext] = useState({});
   const panelId = useId();
   const listRef = useRef(null);
   const openBtnRef = useRef(null);
@@ -60,35 +36,37 @@ export function SupportChatWidget() {
   useEffect(() => {
     if (!open) return;
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });
-    const t = window.setTimeout(() => inputRef.current?.focus(), 100);
+    const t = window.setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 100);
     return () => window.clearTimeout(t);
   }, [open, messages]);
 
-  function pushUser(text) {
-    setMessages((m) => [...m, { role: "user", text }]);
-  }
-
-  function pushBot(text, link) {
-    setMessages((m) => [...m, { role: "bot", text, link }]);
-  }
-
-  function handleFaq(item) {
-    pushUser(item.prompt);
-    pushBot(item.reply, item.link);
+  function ask(question) {
+    const text = question.trim();
+    if (!text) return;
+    const answer = answerLibraQuestion(text, context);
+    setMessages((m) => [
+      ...m,
+      { role: "user", text },
+      { role: "bot", text: answer.text, link: answer.link },
+    ]);
+    setContext({
+      lastIntent: answer.intent,
+      lastTrack: answer.lastTrack ?? context.lastTrack ?? null,
+      lastLevel: answer.lastLevel ?? context.lastLevel ?? null,
+    });
+    setDraft("");
   }
 
   function handleSend(e) {
     e.preventDefault();
-    const t = draft.trim();
-    if (!t) return;
-    const subject = encodeURIComponent("Liberia Libra — support chat");
-    const body = encodeURIComponent(t);
-    /* Same-document navigation avoids window.opener issues with mailto in a new tab */
-    window.location.href = `mailto:${SUPPORT_EMAIL}?subject=${subject}&body=${body}`;
-    pushUser(t);
-    pushBot("Thanks — your email app should open with this message. If it doesn’t, copy your note and use the Contact page.");
-    setDraft("");
-    setSent(true);
+    ask(draft);
+  }
+
+  function handleComposerKey(e) {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      ask(draft);
+    }
   }
 
   function close() {
@@ -101,10 +79,7 @@ export function SupportChatWidget() {
       <button
         ref={openBtnRef}
         type="button"
-        onClick={() => {
-          setOpen((o) => !o);
-          if (open) setSent(false);
-        }}
+        onClick={() => setOpen((o) => !o)}
         className={`fixed bottom-4 right-4 z-[60] flex h-14 w-14 items-center justify-center rounded-full shadow-float ring-2 ring-white/90 transition hover:brightness-110 hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-ll-accent)] min-[400px]:bottom-6 min-[400px]:right-6 ${
           open ? "bg-neutral-800 ring-white/20" : "bg-[var(--color-ll-accent)]"
         } text-white`}
@@ -128,7 +103,7 @@ export function SupportChatWidget() {
             role="dialog"
             aria-modal="true"
             aria-labelledby={`${panelId}-title`}
-            className="fixed inset-x-0 bottom-0 z-[60] flex max-h-[min(88dvh,640px)] flex-col rounded-t-3xl border border-neutral-200/90 bg-white shadow-float ring-1 ring-black/[0.04] md:inset-auto md:bottom-6 md:right-6 md:w-[min(100vw-2rem,400px)] md:rounded-2xl"
+            className="fixed inset-x-0 bottom-0 z-[60] flex h-[min(92dvh,720px)] max-h-[92dvh] flex-col overflow-hidden rounded-t-3xl border border-neutral-200/90 bg-white shadow-float ring-1 ring-black/[0.04] md:inset-auto md:bottom-6 md:right-6 md:h-[min(88dvh,680px)] md:w-[min(100vw-2rem,420px)] md:rounded-2xl"
           >
             <div className="flex items-center justify-between gap-2 border-b border-neutral-100 bg-neutral-50/50 px-4 py-3.5">
               <div className="min-w-0">
@@ -136,9 +111,11 @@ export function SupportChatWidget() {
                   id={`${panelId}-title`}
                   className="font-[family-name:var(--font-display)] text-sm font-bold text-[#1a1a4b] sm:text-base"
                 >
-                  Quick support
+                  Libra assistant
                 </p>
-                <p className="text-xs text-neutral-500">Services · training · contact</p>
+                <p className="text-xs text-neutral-500">
+                  Information sheet answers · fees · enrollment · contact
+                </p>
               </div>
               <button
                 type="button"
@@ -166,7 +143,7 @@ export function SupportChatWidget() {
                         : "bg-neutral-100 text-neutral-800"
                     }`}
                   >
-                    <p>{msg.text}</p>
+                    <p className="whitespace-pre-line">{msg.text}</p>
                     {msg.role === "bot" && msg.link ? (
                       <Link
                         to={msg.link.to}
@@ -181,29 +158,45 @@ export function SupportChatWidget() {
               ))}
             </div>
 
-            <div className="border-t border-neutral-200 px-4 py-3">
-              <p className="mb-2 text-xs font-semibold text-neutral-600">Quick topics</p>
-              <div className="flex flex-wrap gap-2">
-                {FAQ.map((item) => (
+            <div className="shrink-0 border-t border-neutral-200 px-4 py-3">
+              <p className="mb-2 text-xs font-semibold text-neutral-600">Try asking</p>
+              <div className="flex max-h-24 flex-wrap gap-2 overflow-y-auto md:max-h-none">
+                {LIBRA_AGENT_SUGGESTIONS.map((prompt) => (
                   <button
-                    key={item.id}
+                    key={prompt}
                     type="button"
-                    onClick={() => handleFaq(item)}
+                    onClick={() => ask(prompt)}
                     className="rounded-full border border-neutral-200 bg-neutral-50 px-3 py-1.5 text-xs font-medium text-neutral-800 hover:border-[var(--color-ll-accent)] hover:bg-white"
                   >
-                    {item.prompt}
+                    {prompt}
                   </button>
                 ))}
               </div>
-              <p className="mb-2 mt-4 text-xs font-semibold text-neutral-600">Jump to</p>
-              <div className="flex flex-wrap gap-2">
-                <Link
-                  to="/services"
-                  onClick={close}
-                  className="rounded-full bg-[#1a1a4b] px-3 py-1.5 text-xs font-semibold text-white no-underline hover:brightness-110"
+
+              <form onSubmit={handleSend} className="mt-3">
+                <label htmlFor={`${panelId}-msg`} className="sr-only">
+                  Ask the Libra assistant
+                </label>
+                <textarea
+                  id={`${panelId}-msg`}
+                  ref={inputRef}
+                  value={draft}
+                  onChange={(e) => setDraft(e.target.value)}
+                  onKeyDown={handleComposerKey}
+                  rows={2}
+                  placeholder="Ask a question, for example: How much is ICT beginner?"
+                  className="w-full resize-none rounded-xl border border-neutral-300 px-3 py-2 text-sm text-neutral-900 outline-none placeholder:text-neutral-400 focus:border-[var(--color-ll-accent)]"
+                />
+                <button
+                  type="submit"
+                  className="mt-2 w-full min-h-11 rounded-xl bg-[var(--color-ll-accent)] text-sm font-semibold text-white hover:brightness-110"
                 >
-                  Services
-                </Link>
+                  Ask
+                </button>
+              </form>
+
+              <p className="mb-2 mt-3 text-xs font-semibold text-neutral-600">Need a person?</p>
+              <div className="flex flex-wrap gap-2">
                 <Link
                   to="/training"
                   onClick={close}
@@ -212,25 +205,11 @@ export function SupportChatWidget() {
                   Training
                 </Link>
                 <Link
-                  to="/scholarship"
+                  to="/pay"
                   onClick={close}
                   className="rounded-full border border-[#1a1a4b] px-3 py-1.5 text-xs font-semibold text-[#1a1a4b] no-underline hover:bg-neutral-50"
                 >
-                  Scholarship
-                </Link>
-                <Link
-                  to="/gallery"
-                  onClick={close}
-                  className="rounded-full border border-[#1a1a4b] px-3 py-1.5 text-xs font-semibold text-[#1a1a4b] no-underline hover:bg-neutral-50"
-                >
-                  Gallery
-                </Link>
-                <Link
-                  to="/blog"
-                  onClick={close}
-                  className="rounded-full border border-[#1a1a4b] px-3 py-1.5 text-xs font-semibold text-[#1a1a4b] no-underline hover:bg-neutral-50"
-                >
-                  Blog
+                  How to pay
                 </Link>
                 <Link
                   to="/contact"
@@ -239,37 +218,30 @@ export function SupportChatWidget() {
                 >
                   Contact
                 </Link>
-              </div>
-
-              <form onSubmit={handleSend} className="mt-4">
-                <label htmlFor={`${panelId}-msg`} className="sr-only">
-                  Message to support
-                </label>
-                <textarea
-                  id={`${panelId}-msg`}
-                  ref={inputRef}
-                  value={draft}
-                  onChange={(e) => setDraft(e.target.value)}
-                  rows={3}
-                  placeholder="Type a short message… (opens your email app)"
-                  className="w-full resize-none rounded-xl border border-neutral-300 px-3 py-2 text-sm text-neutral-900 outline-none placeholder:text-neutral-400 focus:border-[var(--color-ll-accent)]"
-                />
-                <button
-                  type="submit"
-                  className="mt-2 w-full min-h-11 rounded-xl bg-[var(--color-ll-accent)] text-sm font-semibold text-white hover:brightness-110"
+                <a
+                  href={telHref(PRIMARY_PHONE.e164)}
+                  className="rounded-full border border-[#1a1a4b] px-3 py-1.5 text-xs font-semibold text-[#1a1a4b] no-underline hover:bg-neutral-50"
                 >
-                  Send via email
-                </button>
-                {sent ? (
-                  <p className="mt-2 text-center text-xs text-neutral-500" role="status">
-                    If your email app did not open, use the{" "}
-                    <Link to="/contact" onClick={close} className="font-semibold text-[var(--color-ll-accent)]">
-                      Contact
-                    </Link>{" "}
-                    page.
-                  </p>
-                ) : null}
-              </form>
+                  Call
+                </a>
+                <a
+                  href={whatsappHref(
+                    PRIMARY_PHONE.whatsapp,
+                    "Hello Liberia Libra, I would like to ask about your programs."
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rounded-full bg-[#25D366] px-3 py-1.5 text-xs font-semibold text-white no-underline hover:brightness-110"
+                >
+                  WhatsApp
+                </a>
+                <a
+                  href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent("Liberia Libra — assistant follow-up")}`}
+                  className="rounded-full border border-[#1a1a4b] px-3 py-1.5 text-xs font-semibold text-[#1a1a4b] no-underline hover:bg-neutral-50"
+                >
+                  Email
+                </a>
+              </div>
             </div>
           </div>
         </>

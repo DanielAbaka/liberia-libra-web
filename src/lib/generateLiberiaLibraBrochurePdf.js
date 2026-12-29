@@ -2,6 +2,18 @@ import { jsPDF } from "jspdf";
 import { TRAINING_PROGRAMS } from "../data/trainingPrograms.js";
 import { SERVICES_CATALOG } from "../data/servicesCatalog.js";
 import { COMPANY_CONTACT } from "../data/companyContact.js";
+import {
+  ENROLLMENT_PERIOD,
+  ENROLLMENT_PROCESS,
+  ENROLLMENT_REQUIREMENTS,
+  INFORMATION_SHEET_DOWNLOAD_NAME,
+  MOBILE_MONEY_ACCOUNTS,
+  OTHER_FEES,
+  PAYMENT_ACCOUNTS,
+  PROGRAM_EXPECTATIONS,
+  SCHEDULE_NOTE,
+  TRAINING_SCHEDULES,
+} from "../data/informationSheet.js";
 import { publicAsset } from "./publicAsset.js";
 import {
   splitCostForBoldSegments,
@@ -130,7 +142,7 @@ export async function downloadLiberiaLibraBrochurePdf() {
     doc.text(title, margin, y);
     y += 5.5;
     setStyle(9, gray, "normal");
-    const addr = `${COMPANY_CONTACT.addressLine1}, ${COMPANY_CONTACT.addressLine2}`;
+    const addr = `${COMPANY_CONTACT.addressLine1} ${COMPANY_CONTACT.addressLine2}`;
     const contactLines = [
       `Address: ${addr}`,
       `Email: ${COMPANY_CONTACT.email}`,
@@ -178,9 +190,9 @@ export async function downloadLiberiaLibraBrochurePdf() {
 
   printContactSection("Office & contact");
 
-  printParagraph("Training programs & services brochure", 12, accent, 6.5, "bold");
+  printParagraph("Liberia Libra Incorporated information sheet", 12, accent, 6.5, "bold");
   printParagraph(
-    "This brochure summarizes our training tracks and consulting services. For current fees, cohort dates, and tailored proposals, reach us using the contact details above.",
+    "This information sheet summarizes training programs, fees, enrollment, payment options, and consulting services.",
     10,
     gray,
     5
@@ -222,6 +234,57 @@ export async function downloadLiberiaLibraBrochurePdf() {
     y += 4;
   }
 
+  printParagraph("Other fees", 12, navy, 6.5, "bold");
+  printBullets(OTHER_FEES.map((fee) => `${fee.label}: ${fee.amount} (${fee.category})`));
+  y += 3;
+
+  printParagraph("Enrollment requirements", 12, navy, 6.5, "bold");
+  printBullets(
+    ENROLLMENT_REQUIREMENTS.map(
+      (item) => `${item.program} (${item.category}): ${item.minimum}`
+    )
+  );
+  y += 3;
+
+  printParagraph("Program expectations", 12, navy, 6.5, "bold");
+  printBullets(PROGRAM_EXPECTATIONS);
+  y += 3;
+
+  printParagraph("Enrollment process", 12, navy, 6.5, "bold");
+  printBullets(ENROLLMENT_PROCESS);
+  y += 3;
+
+  printParagraph("Payment options", 12, navy, 6.5, "bold");
+  printBullets(
+    [
+      ...PAYMENT_ACCOUNTS.map(
+        (account) =>
+          `${account.bank} ${account.currency} — Acc#: ${account.accountNumber} (${account.accountName})`
+      ),
+      ...MOBILE_MONEY_ACCOUNTS.map(
+        (account) => `${account.provider} — ${account.display}`
+      ),
+    ]
+  );
+  printParagraph(
+    `In-Person: ${COMPANY_CONTACT.legalName} Office, ${COMPANY_CONTACT.addressLine1}`,
+    9,
+    gray,
+    4.5
+  );
+  y += 3;
+
+  printParagraph("Enrollment period", 12, navy, 6.5, "bold");
+  printParagraph(ENROLLMENT_PERIOD, 9, gray, 4.5);
+  y += 3;
+
+  printParagraph("Training schedule", 12, navy, 6.5, "bold");
+  printBullets(
+    TRAINING_SCHEDULES.map((row) => `${row.program} (${row.category}): ${row.hours}`)
+  );
+  printParagraph(SCHEDULE_NOTE, 9, gray, 4.5);
+  y += 3;
+
   printParagraph("Part 2 — Services", 14, navy, 7, "bold");
 
   for (const s of SERVICES_CATALOG) {
@@ -245,5 +308,5 @@ export async function downloadLiberiaLibraBrochurePdf() {
     : new Date().toLocaleDateString();
   doc.text(footer, margin, pageH() - 10);
 
-  doc.save("Liberia-Libra-Programs-and-Services.pdf");
+  doc.save(INFORMATION_SHEET_DOWNLOAD_NAME);
 }

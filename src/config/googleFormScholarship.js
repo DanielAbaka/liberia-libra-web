@@ -6,6 +6,8 @@
  * Short `/forms/d/…/viewform` redirects to `/d/e/1FAIpQLS…/formResponse` below.
  */
 
+import { submitConfirmedGoogleForm } from "../lib/submitConfirmedGoogleForm.js";
+
 export const GOOGLE_FORM_SCHOLARSHIP = {
   actionUrl:
     "https://docs.google.com/forms/d/e/1FAIpQLSc-raSipReB_9Zglfyf95BGjJABI7X_WqQik2lx1ChOIpcPoA/formResponse",
@@ -87,25 +89,17 @@ export function isGoogleScholarshipConfigured() {
  * }} fields — `gender` / `program` / `education` are Google choice labels, not `<option value>` keys.
  */
 export async function submitGoogleScholarshipDirect(fields) {
-  const { actionUrl, entries } = GOOGLE_FORM_SCHOLARSHIP;
-  const fd = new FormData();
-  fd.set(entries.fullName, fields.fullName);
-  fd.set(entries.email, fields.email);
-  fd.set(entries.phone, fields.phone);
-  if (isEntryId(entries.dateOfBirth)) {
-    fd.set(entries.dateOfBirth, fields.dateOfBirth || "");
-  }
-  fd.set(entries.gender, fields.gender);
-  fd.set(entries.county, fields.county);
-  fd.set(entries.community, fields.community);
-  fd.set(entries.program, fields.program);
-  fd.set(entries.education, fields.education);
-  fd.set(entries.financialNeed, fields.financialNeed);
-  fd.set(entries.whyProgram, fields.whyProgram);
-  await fetch(actionUrl, {
-    method: "POST",
-    body: fd,
-    mode: "no-cors",
+  return submitConfirmedGoogleForm("scholarship", {
+    fullName: fields.fullName,
+    email: fields.email,
+    phone: fields.phone,
+    dateOfBirth: fields.dateOfBirth || "",
+    gender: fields.gender,
+    county: fields.county,
+    community: fields.community,
+    program: fields.program,
+    education: fields.education,
+    financialNeed: fields.financialNeed,
+    whyProgram: fields.whyProgram,
   });
-  return { ok: true };
 }

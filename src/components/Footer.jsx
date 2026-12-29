@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { COMPANY_CONTACT } from "../data/companyContact.js";
 import { publicAsset } from "../lib/publicAsset.js";
+import { ContactPhoneLinks } from "./ContactPhoneLinks.jsx";
 
 function scrollToTop() {
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -26,7 +27,7 @@ export function Footer() {
             />
           </Link>
           <p className="mt-3 max-w-sm text-xs leading-relaxed text-neutral-600 sm:text-sm">
-            Driving Digital Transformation Across Africa
+            Driving Productivity & Innovation
           </p>
         </div>
         <div>
@@ -82,6 +83,30 @@ export function Footer() {
                 Portfolio
               </Link>
             </li>
+            <li>
+              <Link
+                to="/faq"
+                className="text-neutral-700 hover:text-[var(--color-ll-accent)]"
+              >
+                FAQ
+              </Link>
+            </li>
+            <li>
+              <Link
+                to="/pay"
+                className="text-neutral-700 hover:text-[var(--color-ll-accent)]"
+              >
+                How to pay
+              </Link>
+            </li>
+            <li>
+              <Link
+                to="/certificates"
+                className="text-neutral-700 hover:text-[var(--color-ll-accent)]"
+              >
+                Certificate check
+              </Link>
+            </li>
           </ul>
         </div>
         <div>
@@ -107,10 +132,9 @@ export function Footer() {
             </li>
             <li>
               <strong className="text-neutral-900">Phone</strong>
-              <br />
-              <span className="text-neutral-600">
-                +231 777 000 031 / 888 716 659
-              </span>
+              <div className="mt-1">
+                <ContactPhoneLinks compact />
+              </div>
             </li>
             <li>
               <strong className="text-neutral-900">Address</strong>
@@ -144,6 +168,15 @@ export function Footer() {
               <IconLinkedIn className="h-4 w-4 shrink-0" aria-hidden />
               LinkedIn
             </a>
+            <a
+              href="https://www.youtube.com/@LiberiaLibraIncorporated"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-10 items-center gap-2 rounded-full border border-neutral-200/90 bg-white px-4 py-2 text-xs font-medium text-neutral-700 shadow-sm transition hover:border-[var(--color-ll-accent)]/40 hover:text-[var(--color-ll-accent)] hover:shadow-md"
+            >
+              <IconYouTube className="h-4 w-4 shrink-0" aria-hidden />
+              YouTube
+            </a>
           </div>
         </div>
       </div>
@@ -160,6 +193,14 @@ export function Footer() {
           </button>
           <p className="min-w-0 flex-1 text-center text-xs leading-snug text-white sm:text-sm">
             © {year} Liberia Libra Incorporated. All rights reserved.
+            {" · "}
+            <Link to="/privacy" className="underline decoration-white/40 underline-offset-2 hover:decoration-white">
+              Privacy
+            </Link>
+            {" · "}
+            <Link to="/terms" className="underline decoration-white/40 underline-offset-2 hover:decoration-white">
+              Terms
+            </Link>
           </p>
         </div>
       </div>
@@ -195,6 +236,14 @@ function IconLinkedIn({ className }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden>
       <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+    </svg>
+  );
+}
+
+function IconYouTube({ className }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+      <path d="M23.5 6.2a3.03 3.03 0 0 0-2.13-2.15C19.49 3.5 12 3.5 12 3.5s-7.49 0-9.37.55A3.03 3.03 0 0 0 .5 6.2 31.2 31.2 0 0 0 0 12a31.2 31.2 0 0 0 .5 5.8 3.03 3.03 0 0 0 2.13 2.15c1.88.55 9.37.55 9.37.55s7.49 0 9.37-.55a3.03 3.03 0 0 0 2.13-2.15A31.2 31.2 0 0 0 24 12a31.2 31.2 0 0 0-.5-5.8zM9.6 15.58V8.42L16 12l-6.4 3.58z" />
     </svg>
   );
 }

@@ -1,10 +1,10 @@
 /** Substrings to emphasize in training cost copy (modal + PDF). */
 const BOLD_COST_RE =
-  /(US\$15\.00|US\$100\.00|US\$60|US\$75|US\$90|50%)/g;
+  /(US\$25|US\$65|US\$60|US\$75|US\$80|US\$90|US\$150|50%)/g;
 
-/** Weekday blocks to emphasize in schedule / duration copy (modal + PDF). */
+/** Hours-per-week phrases to emphasize in schedule / duration copy (modal + PDF). */
 const SCHEDULE_DAYS_RE =
-  /(Monday, Wednesday, and Friday|Tuesday and Thursday)/g;
+  /(3 hours per week|4 hours per week|12 hours per week|in-person only)/g;
 
 /**
  * @param {string} str

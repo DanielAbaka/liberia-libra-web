@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { createPortal } from "react-dom";
 import {
   splitCostForBoldSegments,
@@ -28,6 +29,23 @@ import {
   isGoogleProfessionalEnrollmentConfigured,
   submitGoogleProfessionalEnrollmentDirect,
 } from "../config/googleFormProfessionalEnrollment.js";
+import { FormFollowUp, formSubmitErrorMessage } from "../components/FormFollowUp.jsx";
+import { PrivacyNote } from "../components/PrivacyNote.jsx";
+import {
+  DATED_PROGRAM_MILESTONES,
+  NEXT_COHORT_START,
+  NEXT_COHORT_START_NOTE,
+  PROGRAM_MILESTONE_PATHS,
+} from "../data/trainingMilestones.js";
+import {
+  ENROLLMENT_PERIOD,
+  ENROLLMENT_PROCESS,
+  ENROLLMENT_REQUIREMENTS,
+  INFORMATION_SHEET_DOWNLOAD_NAME,
+  INFORMATION_SHEET_FILE,
+  PROGRAM_EXPECTATIONS,
+  SCHEDULE_NOTE,
+} from "../data/informationSheet.js";
 
 const initialForm = {
   fullName: "",
@@ -93,30 +111,13 @@ function MonthCalendar({ year, month, milestoneSet, holidayMap }) {
           const isToday = key === todayKey;
           const holidayLabel = holidayMap.get(key);
           const isMilestone = milestoneSet.has(key);
-          const dow = new Date(year, month, day).getDay();
-          const isWeekend = dow === 0 || dow === 6;
-          let session = null;
-          if (!holidayLabel && !isWeekend) {
-            if (dow === 2 || dow === 4) session = "tuth";
-            else if (dow === 1 || dow === 3 || dow === 5) session = "mwf";
-          }
-
           let cellClass =
             "relative flex min-h-8 flex-col items-center justify-center gap-0 rounded-md text-xs sm:min-h-9 sm:text-sm ";
           if (holidayLabel) {
             cellClass +=
               "border border-neutral-300 bg-neutral-200 font-medium text-neutral-700";
-          } else if (isMilestone && session) {
-            cellClass +=
-              session === "tuth"
-                ? "bg-sky-600 font-semibold text-white ring-2 ring-amber-400 ring-offset-1"
-                : "bg-[var(--color-ll-accent)] font-semibold text-white ring-2 ring-amber-400 ring-offset-1";
           } else if (isMilestone) {
             cellClass += "bg-amber-500 font-semibold text-white";
-          } else if (session === "tuth") {
-            cellClass += "bg-sky-600 font-semibold text-white";
-          } else if (session === "mwf") {
-            cellClass += "bg-[var(--color-ll-accent)] font-semibold text-white";
           } else {
             cellClass += "text-neutral-800";
           }
@@ -170,7 +171,7 @@ function ModalChrome({ children, titleId, onClose, wide }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={`relative z-10 max-h-[min(92dvh,100vh)] w-full overflow-y-auto rounded-t-2xl border border-neutral-200 border-b-0 bg-white p-4 shadow-xl sm:max-h-[90vh] sm:rounded-xl sm:border-b sm:p-6 ${wide ? "max-w-2xl" : "max-w-lg"}`}
+        className={`relative z-10 max-h-[min(92dvh,100vh)] w-full overflow-y-auto overscroll-contain rounded-t-2xl border border-neutral-200 border-b-0 bg-white p-4 pb-6 shadow-xl sm:max-h-[90vh] sm:rounded-xl sm:border-b sm:p-6 ${wide ? "max-w-2xl" : "max-w-lg"}`}
         onClick={(e) => e.stopPropagation()}
       >
         {children}
@@ -199,9 +200,19 @@ export function TrainingPage() {
   /** @type {'google' | 'demo' | null} */
   const [enrollSubmitMode, setEnrollSubmitMode] = useState(null);
   const [enrollError, setEnrollError] = useState(null);
+  const [enrollConfirmation, setEnrollConfirmation] = useState(null);
+  const [enrollEmailSent, setEnrollEmailSent] = useState(false);
 
-  const [calYear, setCalYear] = useState(() => new Date().getFullYear());
-  const [calMonth, setCalMonth] = useState(() => new Date().getMonth());
+  const [calYear, setCalYear] = useState(() => {
+    const start = new Date(`${NEXT_COHORT_START.date}T12:00:00`);
+    const today = new Date();
+    return start >= today ? start.getFullYear() : today.getFullYear();
+  });
+  const [calMonth, setCalMonth] = useState(() => {
+    const start = new Date(`${NEXT_COHORT_START.date}T12:00:00`);
+    const today = new Date();
+    return start >= today ? start.getMonth() : today.getMonth();
+  });
 
   const filteredPrograms = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -213,7 +224,16 @@ export function TrainingPage() {
     });
   }, [category, query]);
 
-  const allFlatDates = useMemo(() => flattenTrainingDates(TRAINING_PROGRAMS), []);
+  const allFlatDates = useMemo(() => {
+    const rows = [
+      ...flattenTrainingDates(TRAINING_PROGRAMS),
+      ...DATED_PROGRAM_MILESTONES,
+    ];
+    rows.sort(
+      (a, b) => a.date.localeCompare(b.date) || a.programTitle.localeCompare(b.programTitle)
+    );
+    return rows;
+  }, []);
 
   const milestoneDateSet = useMemo(() => {
     const s = new Set();
@@ -248,6 +268,8 @@ export function TrainingPage() {
         setEnrollProgramId(null);
         setEnrollSubmitMode(null);
         setEnrollError(null);
+        setEnrollConfirmation(null);
+        setEnrollEmailSent(false);
         setEnrollSubmitting(false);
       }
     };
@@ -276,6 +298,8 @@ export function TrainingPage() {
     setSent(false);
     setEnrollSubmitMode(null);
     setEnrollError(null);
+    setEnrollConfirmation(null);
+    setEnrollEmailSent(false);
     setEnrollOpen(true);
   }
 
@@ -285,6 +309,8 @@ export function TrainingPage() {
     setEnrollProgramId(null);
     setEnrollSubmitMode(null);
     setEnrollError(null);
+    setEnrollConfirmation(null);
+    setEnrollEmailSent(false);
     setEnrollSubmitting(false);
   }
 
@@ -299,7 +325,7 @@ export function TrainingPage() {
         const levelLabel =
           ICT_TRAINING_LEVEL_OPTIONS.find((o) => o.value === form.trainingLevel)?.label ??
           form.trainingLevel;
-        await submitGoogleIctEnrollmentDirect({
+        const result = await submitGoogleIctEnrollmentDirect({
           program: enrollLabel,
           trainingLevel: levelLabel,
           trainingCourse: form.trainingCourse,
@@ -308,8 +334,14 @@ export function TrainingPage() {
           phone: form.phone.trim(),
           message: form.message.trim(),
         });
-        setEnrollSubmitMode("google");
-        setSent(true);
+        if (result.ok) {
+          setEnrollSubmitMode("google");
+          setEnrollConfirmation(result.confirmation || null);
+          setEnrollEmailSent(Boolean(result.emailSent));
+          setSent(true);
+        } else {
+          setEnrollError(result.error || "unknown");
+        }
       } catch {
         setEnrollError("network");
       } finally {
@@ -323,7 +355,7 @@ export function TrainingPage() {
       setEnrollError(null);
       setEnrollSubmitting(true);
       try {
-        await submitGoogleVocationalEnrollmentDirect({
+        const result = await submitGoogleVocationalEnrollmentDirect({
           program: enrollLabel,
           course: form.vocationalCourse,
           fullName: form.fullName.trim(),
@@ -331,8 +363,14 @@ export function TrainingPage() {
           phone: form.phone.trim(),
           message: form.message.trim(),
         });
-        setEnrollSubmitMode("google");
-        setSent(true);
+        if (result.ok) {
+          setEnrollSubmitMode("google");
+          setEnrollConfirmation(result.confirmation || null);
+          setEnrollEmailSent(Boolean(result.emailSent));
+          setSent(true);
+        } else {
+          setEnrollError(result.error || "unknown");
+        }
       } catch {
         setEnrollError("network");
       } finally {
@@ -346,7 +384,7 @@ export function TrainingPage() {
       setEnrollError(null);
       setEnrollSubmitting(true);
       try {
-        await submitGoogleProfessionalEnrollmentDirect({
+        const result = await submitGoogleProfessionalEnrollmentDirect({
           program: enrollLabel,
           course: form.professionalCourse,
           fullName: form.fullName.trim(),
@@ -354,8 +392,14 @@ export function TrainingPage() {
           phone: form.phone.trim(),
           message: form.message.trim(),
         });
-        setEnrollSubmitMode("google");
-        setSent(true);
+        if (result.ok) {
+          setEnrollSubmitMode("google");
+          setEnrollConfirmation(result.confirmation || null);
+          setEnrollEmailSent(Boolean(result.emailSent));
+          setSent(true);
+        } else {
+          setEnrollError(result.error || "unknown");
+        }
       } catch {
         setEnrollError("network");
       } finally {
@@ -394,7 +438,18 @@ export function TrainingPage() {
         <p className="mt-5 max-w-2xl text-sm leading-relaxed text-neutral-600 sm:text-base">
           Each card is a full training track. Filter or search, open a track for
           curriculum, cost, and duration and session timing, review the calendar, and
-          download the brochure.
+          download the information sheet.
+        </p>
+        <p className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm">
+          <Link to="/faq" className="font-semibold text-[var(--color-ll-accent)] hover:underline">
+            FAQ
+          </Link>
+          <Link to="/pay" className="font-semibold text-[var(--color-ll-accent)] hover:underline">
+            How to pay
+          </Link>
+          <Link to="/terms" className="font-semibold text-[var(--color-ll-accent)] hover:underline">
+            Enrollment terms
+          </Link>
         </p>
 
         <div className="mt-8 rounded-2xl border border-neutral-200/90 bg-gradient-to-br from-white to-neutral-50/80 p-4 shadow-card sm:mt-10 sm:p-5">
@@ -415,15 +470,18 @@ export function TrainingPage() {
             </div>
             <button
               type="button"
-              onClick={async () => {
-                const { downloadLiberiaLibraBrochurePdf } = await import(
-                  "../lib/generateLiberiaLibraBrochurePdf.js"
-                );
-                await downloadLiberiaLibraBrochurePdf();
+              onClick={() => {
+                const link = document.createElement("a");
+                link.href = publicAsset(INFORMATION_SHEET_FILE);
+                link.download = INFORMATION_SHEET_DOWNLOAD_NAME;
+                link.rel = "noopener";
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
               }}
               className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl border border-neutral-200 bg-white px-5 text-sm font-semibold text-[#1a1a4b] shadow-sm transition hover:border-[var(--color-ll-accent)]/40 hover:text-[var(--color-ll-accent)]"
             >
-              Download brochure (PDF)
+              Download information sheet (PDF)
             </button>
           </div>
         </div>
@@ -535,10 +593,7 @@ export function TrainingPage() {
             Training calendar
           </h2>
           <p className="mt-2 max-w-2xl text-sm text-neutral-600">
-            <span className="inline-block h-2 w-2 rounded-sm bg-[var(--color-ll-accent)] align-middle" />{" "}
-            Mon / Wed / Fri workshops,{" "}
-            <span className="inline-block h-2 w-2 rounded-sm bg-sky-600 align-middle" />{" "}
-            Tue / Thu workshops (no session colors on Liberia public holidays),{" "}
+            {ENROLLMENT_PERIOD} {NEXT_COHORT_START_NOTE}{" "}
             <span className="inline-block h-2 w-2 rounded-sm bg-neutral-300 align-middle" />{" "}
             public holiday,{" "}
             <span className="inline-block h-2 w-2 rounded-sm bg-amber-500 align-middle" />{" "}
@@ -549,7 +604,7 @@ export function TrainingPage() {
             >
               Active
             </span>{" "}
-            active day (green label and pulsing ring). Workshop details by track are on the
+            active day (green label and pulsing ring). Training hours by track are on the
             right.
           </p>
           <div className="mt-6 flex flex-col gap-8 lg:flex-row lg:items-start">
@@ -583,7 +638,8 @@ export function TrainingPage() {
                 <ul className="mt-3 divide-y divide-neutral-200 rounded-xl border border-neutral-200 bg-white">
                   {upcomingList.length === 0 ? (
                     <li className="p-4 text-sm text-neutral-500">
-                      No dated milestones on file yet. See workshop days by track below.
+                      Next cohort start is {NEXT_COHORT_START.label}. See
+                      program milestones and the training schedule below.
                     </li>
                   ) : (
                     upcomingList.map((row) => (
@@ -608,9 +664,52 @@ export function TrainingPage() {
               </div>
 
               <div>
-                <h3 className="text-sm font-semibold text-neutral-900">Workshop days by track</h3>
+                <h3 className="text-sm font-semibold text-neutral-900">Program milestones</h3>
                 <p className="mt-1 text-xs text-neutral-500">
-                  Track label, program length, and usual weekly workshop days.
+                  Each track follows the same enrollment path. {NEXT_COHORT_START_NOTE}
+                </p>
+                <ul className="mt-3 space-y-3">
+                  {PROGRAM_MILESTONE_PATHS.map((track) => (
+                    <li
+                      key={track.programId}
+                      className="rounded-xl border border-neutral-200 bg-white p-3 sm:p-4"
+                    >
+                      <p className="text-sm font-semibold text-neutral-900">{track.title}</p>
+                      <ol className="mt-2 list-decimal space-y-1 pl-5 text-xs text-neutral-600 sm:text-sm">
+                        {track.steps.map((step) => (
+                          <li key={step}>{step}</li>
+                        ))}
+                      </ol>
+                    </li>
+                  ))}
+                </ul>
+                {DATED_PROGRAM_MILESTONES.length > 0 ? (
+                  <ul className="mt-3 divide-y divide-neutral-200 rounded-xl border border-neutral-200 bg-white">
+                    {DATED_PROGRAM_MILESTONES.map((row) => (
+                      <li
+                        key={`${row.programId}-${row.date}-${row.label}`}
+                        className="flex flex-col gap-0.5 p-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:p-4"
+                      >
+                        <div>
+                          <p className="text-sm font-medium text-neutral-900">{row.label}</p>
+                          <p className="text-xs text-neutral-600">{row.programTitle}</p>
+                        </div>
+                        <time
+                          dateTime={row.date}
+                          className="shrink-0 text-sm font-semibold text-[var(--color-ll-accent)]"
+                        >
+                          {formatLongDate(row.date)}
+                        </time>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+              </div>
+
+              <div>
+                <h3 className="text-sm font-semibold text-neutral-900">Training schedule</h3>
+                <p className="mt-1 text-xs text-neutral-500">
+                  Track label, program length, and weekly hours. {SCHEDULE_NOTE}
                 </p>
                 <ul className="mt-3 divide-y divide-neutral-200 rounded-xl border border-neutral-200 bg-white">
                   {sessionPatternsByTrack.map((row) => (
@@ -634,6 +733,46 @@ export function TrainingPage() {
               </div>
             </div>
           </div>
+        </section>
+
+        <section className="mt-12 border-t border-neutral-200 pt-10 sm:mt-16 sm:pt-12">
+          <h2 className="font-[family-name:var(--font-display)] text-xl font-bold text-[#1a1a4b] sm:text-2xl">
+            Enrollment requirements
+          </h2>
+          <ul className="mt-4 grid grid-cols-1 gap-3 min-[480px]:grid-cols-3">
+            {ENROLLMENT_REQUIREMENTS.map((item) => (
+              <li
+                key={item.program}
+                className="rounded-xl border border-neutral-200 bg-white p-4 shadow-sm"
+              >
+                <p className="text-sm font-semibold text-[#1a1a4b]">{item.program}</p>
+                <p className="mt-1 text-xs text-neutral-500">{item.category}</p>
+                <p className="mt-2 text-sm text-neutral-700">{item.minimum}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="mt-12 border-t border-neutral-200 pt-10 sm:mt-16 sm:pt-12">
+          <h2 className="font-[family-name:var(--font-display)] text-xl font-bold text-[#1a1a4b] sm:text-2xl">
+            Program expectations
+          </h2>
+          <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-relaxed text-neutral-700">
+            {PROGRAM_EXPECTATIONS.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="mt-12 border-t border-neutral-200 pt-10 sm:mt-16 sm:pt-12">
+          <h2 className="font-[family-name:var(--font-display)] text-xl font-bold text-[#1a1a4b] sm:text-2xl">
+            Enrollment process
+          </h2>
+          <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-neutral-700">
+            {ENROLLMENT_PROCESS.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ol>
         </section>
 
       </div>
@@ -745,6 +884,21 @@ export function TrainingPage() {
                         )
                     )}
                   </p>
+                  {detailsProgram.keyDates.length > 0 ? (
+                    <ul className="space-y-3">
+                      {detailsProgram.keyDates.map((kd) => (
+                        <li
+                          key={`${kd.date}-${kd.label}`}
+                          className="flex flex-col gap-0.5 border-b border-neutral-100 pb-3 last:border-0 sm:flex-row sm:justify-between"
+                        >
+                          <span className="font-medium text-neutral-900">{kd.label}</span>
+                          <time className="text-[var(--color-ll-accent)]" dateTime={kd.date}>
+                            {formatLongDate(kd.date)}
+                          </time>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
                 </div>
               ) : (
                 <div className="space-y-4">
@@ -824,46 +978,49 @@ export function TrainingPage() {
               </svg>
             </button>
           </div>
-          <p className="mt-1 text-xs text-neutral-600 sm:text-sm">
-            Tell us how to reach you—we’ll follow up with schedule and next steps.
-          </p>
+          {sent ? null : (
+            <p className="mt-1 text-xs text-neutral-600 sm:text-sm">
+              Tell us how to reach you—we’ll follow up with schedule and next steps.
+            </p>
+          )}
 
           {sent ? (
             <>
-              <p
-                className="mt-5 rounded-lg border border-neutral-200 bg-neutral-50 p-3 text-sm leading-relaxed text-neutral-800 sm:p-4"
-                role="status"
-              >
-                Thank you, <strong>{form.fullName || "there"}</strong>.{" "}
-                {enrollSubmitMode === "google" ? (
-                  <>
-                    Your <strong>{enrollLabel}</strong> pre-enrollment has been submitted.
-                    We’ll follow up with schedule and next steps.
-                  </>
-                ) : (
-                  <>
-                    Your interest in <strong>{enrollLabel}</strong> has been recorded
-                    (demo—connect to your backend or form service).
-                  </>
-                )}
-                {enrollProgramId === "ict-track" && form.trainingLevel ? (
-                  <>
-                    {" "}
-                    Training level:{" "}
-                    <strong>
-                      {ICT_TRAINING_LEVEL_OPTIONS.find((o) => o.value === form.trainingLevel)
-                        ?.label ?? form.trainingLevel}
-                    </strong>
-                    . Course: <strong>{form.trainingCourse}</strong>.
-                  </>
-                ) : null}
-                {enrollProgramId === "vocational-track" && form.vocationalCourse ? (
-                  <> Course: <strong>{form.vocationalCourse}</strong>.</>
-                ) : null}
-                {enrollProgramId === "professional-track" && form.professionalCourse ? (
-                  <> Course: <strong>{form.professionalCourse}</strong>.</>
-                ) : null}
-              </p>
+              {enrollSubmitMode === "google" ? (
+                <FormFollowUp
+                  confirmation={enrollConfirmation}
+                  emailSent={enrollEmailSent}
+                >
+                  Thank you, {form.fullName || "there"}. Your {enrollLabel} pre-enrollment
+                  was received. We’ll follow up with schedule and next steps.
+                </FormFollowUp>
+              ) : (
+                <p
+                  className="mt-5 rounded-lg border border-neutral-200 bg-neutral-50 p-3 text-sm leading-relaxed text-neutral-800 sm:p-4"
+                  role="status"
+                >
+                  Thank you, <strong>{form.fullName || "there"}</strong>. Your interest in{" "}
+                  <strong>{enrollLabel}</strong> has been recorded (demo—connect to your
+                  backend or form service).
+                  {enrollProgramId === "ict-track" && form.trainingLevel ? (
+                    <>
+                      {" "}
+                      Training level:{" "}
+                      <strong>
+                        {ICT_TRAINING_LEVEL_OPTIONS.find((o) => o.value === form.trainingLevel)
+                          ?.label ?? form.trainingLevel}
+                      </strong>
+                      . Course: <strong>{form.trainingCourse}</strong>.
+                    </>
+                  ) : null}
+                  {enrollProgramId === "vocational-track" && form.vocationalCourse ? (
+                    <> Course: <strong>{form.vocationalCourse}</strong>.</>
+                  ) : null}
+                  {enrollProgramId === "professional-track" && form.professionalCourse ? (
+                    <> Course: <strong>{form.professionalCourse}</strong>.</>
+                  ) : null}
+                </p>
+              )}
               <button
                 type="button"
                 onClick={closeEnroll}
@@ -874,12 +1031,12 @@ export function TrainingPage() {
             </>
           ) : (
             <form className="mt-5 space-y-3 sm:space-y-4" onSubmit={handleSubmit}>
-              {enrollError === "network" ? (
+              {enrollError ? (
                 <p
                   className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-900"
                   role="alert"
                 >
-                  We could not reach the form. Check your connection and try again.
+                  {formSubmitErrorMessage(enrollError)}
                 </p>
               ) : null}
               <div>
@@ -1062,6 +1219,19 @@ export function TrainingPage() {
                   Cancel
                 </button>
               </div>
+              <p className="mt-3 text-xs leading-relaxed text-neutral-500 sm:text-sm">
+                By submitting, you agree to the{" "}
+                <Link
+                  to="/terms"
+                  className="font-semibold text-[var(--color-ll-accent)] hover:underline"
+                >
+                  enrollment terms
+                </Link>
+                .
+              </p>
+              <PrivacyNote>
+                We use these details only to follow up about training.
+              </PrivacyNote>
             </form>
           )}
             </ModalChrome>,

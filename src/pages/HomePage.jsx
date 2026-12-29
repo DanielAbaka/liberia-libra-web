@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { HeroSlider } from "../components/HeroSlider.jsx";
 import { IconIct, IconLayout, IconMedia, IconTraining } from "../components/ServiceIcons.jsx";
-import { BLOG_POSTS } from "../data/blogPosts.js";
+import { BLOG_POSTS, blogPostPath } from "../data/blogPosts.js";
 
 const btnPrimary =
   "inline-flex min-h-10 min-w-[44px] items-center justify-center rounded-full bg-[var(--color-ll-accent)] px-4 py-2 text-xs font-semibold text-white no-underline shadow-lg shadow-[var(--color-ll-accent)]/35 transition hover:brightness-110 hover:shadow-xl hover:shadow-[var(--color-ll-accent)]/40 active:scale-[0.98] min-[400px]:min-h-11 min-[400px]:px-5 min-[400px]:py-2.5 min-[400px]:text-sm sm:px-6";
@@ -194,7 +194,7 @@ export function HomePage() {
                   {post.summary}
                 </p>
                 <Link
-                  to="/blog"
+                  to={blogPostPath(post)}
                   className="mt-4 inline-flex min-h-10 items-center text-sm font-semibold text-[var(--color-ll-accent)] no-underline hover:underline"
                 >
                   Read more →

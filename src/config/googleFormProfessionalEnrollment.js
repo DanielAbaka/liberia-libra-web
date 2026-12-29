@@ -6,6 +6,8 @@
  * Fields (order): Program, Course, Full name, Email, Phone, Message.
  */
 
+import { submitConfirmedGoogleForm } from "../lib/submitConfirmedGoogleForm.js";
+
 export const GOOGLE_FORM_PROFESSIONAL_ENROLLMENT = {
   actionUrl:
     "https://docs.google.com/forms/d/e/1FAIpQLSd6GGXLYRo5V1vVQXHo2osagdfyQJxyp5GQRwpBI6nzmY71pA/formResponse",
@@ -49,20 +51,12 @@ export function isGoogleProfessionalEnrollmentConfigured() {
  * }} fields
  */
 export async function submitGoogleProfessionalEnrollmentDirect(fields) {
-  const { actionUrl, entries } = GOOGLE_FORM_PROFESSIONAL_ENROLLMENT;
-  const fd = new FormData();
-  fd.set(entries.program, fields.program);
-  fd.set(entries.course, fields.course);
-  fd.set(entries.fullName, fields.fullName);
-  fd.set(entries.email, fields.email);
-  if (isEntryId(entries.phone)) {
-    fd.set(entries.phone, fields.phone || "");
-  }
-  fd.set(entries.message, fields.message.trim());
-  await fetch(actionUrl, {
-    method: "POST",
-    body: fd,
-    mode: "no-cors",
+  return submitConfirmedGoogleForm("professional", {
+    program: fields.program,
+    course: fields.course,
+    fullName: fields.fullName,
+    email: fields.email,
+    phone: fields.phone || "",
+    message: fields.message.trim(),
   });
-  return { ok: true };
 }

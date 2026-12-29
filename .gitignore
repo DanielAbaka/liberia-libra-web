@@ -6,3 +6,4 @@ dist
 .env.local
 public/contact-sheet-config.json
 public/sheets-config.js
+server/data/

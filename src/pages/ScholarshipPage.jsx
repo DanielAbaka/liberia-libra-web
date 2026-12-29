@@ -10,6 +10,8 @@ import {
   SCHOLARSHIP_PROGRAM_FOR_GOOGLE,
   submitGoogleScholarshipDirect,
 } from "../config/googleFormScholarship.js";
+import { FormFollowUp, formSubmitErrorMessage } from "../components/FormFollowUp.jsx";
+import { PrivacyNote } from "../components/PrivacyNote.jsx";
 
 const inputClass =
   "mt-1 w-full min-h-11 rounded-xl border border-neutral-200 bg-neutral-50/80 px-3 py-2.5 text-base text-neutral-900 outline-none transition focus:border-[var(--color-ll-accent)] focus:ring-2 focus:ring-[var(--color-ll-accent)]/20 sm:text-sm";
@@ -48,6 +50,8 @@ export function ScholarshipPage() {
   const [submittedViaGoogle, setSubmittedViaGoogle] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState(null);
+  const [confirmation, setConfirmation] = useState(null);
+  const [emailSent, setEmailSent] = useState(false);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -61,7 +65,7 @@ export function ScholarshipPage() {
         const genderKey = String(fd.get("gender") || "");
         const programKey = String(fd.get("program") || "");
         const eduKey = String(fd.get("education") || "");
-        await submitGoogleScholarshipDirect({
+        const result = await submitGoogleScholarshipDirect({
           fullName: String(fd.get("name") || "").trim(),
           email: String(fd.get("email") || "").trim(),
           phone: String(fd.get("phone") || "").trim(),
@@ -74,9 +78,15 @@ export function ScholarshipPage() {
           financialNeed: String(fd.get("financialNeed") || "").trim(),
           whyProgram: String(fd.get("statement") || "").trim(),
         });
-        setSubmittedViaGoogle(true);
-        setSent(true);
-        formEl.reset();
+        if (result.ok) {
+          setSubmittedViaGoogle(true);
+          setConfirmation(result.confirmation || null);
+          setEmailSent(Boolean(result.emailSent));
+          setSent(true);
+          formEl.reset();
+        } else {
+          setSubmitError(result.error || "unknown");
+        }
       } catch {
         setSubmitError("network");
       } finally {
@@ -137,7 +147,7 @@ export function ScholarshipPage() {
             generosity and trust make these awards possible—we are grateful for every
             gift that helps Liberian learners train, grow, and thrive.
           </p>
-          <ul className="mt-8 grid grid-cols-1 gap-5 min-[480px]:grid-cols-2 lg:grid-cols-4 lg:gap-6">
+          <ul className="mt-8 grid grid-cols-1 gap-5 min-[480px]:grid-cols-2 lg:grid-cols-3 lg:gap-6">
             {SCHOLARSHIP_DONORS.map((d) => (
               <li
                 key={d.id}
@@ -186,12 +196,12 @@ export function ScholarshipPage() {
             className="mt-8 max-w-2xl rounded-2xl border border-neutral-200/90 bg-white p-4 shadow-card sm:p-6"
           >
             <div className="space-y-3 sm:space-y-4">
-              {submitError === "network" ? (
+              {submitError ? (
                 <p
                   className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-900"
                   role="alert"
                 >
-                  We could not reach the form. Check your connection and try again.
+                  {formSubmitErrorMessage(submitError)}
                 </p>
               ) : null}
               <div>
@@ -369,19 +379,17 @@ export function ScholarshipPage() {
               </div>
             </div>
             {sent ? (
-              <p className="mt-4 text-sm text-[var(--color-ll-accent)]" role="status">
-                {submittedViaGoogle ? (
-                  <>
-                    Thank you—your application has been submitted. We’ll review it and
-                    follow up by email or phone.
-                  </>
-                ) : (
-                  <>
-                    Thank you—your application has been recorded (demo: connect a backend
-                    or form service to process submissions).
-                  </>
-                )}
-              </p>
+              submittedViaGoogle ? (
+                <FormFollowUp confirmation={confirmation} emailSent={emailSent}>
+                  Thank you — your application was received. We’ll review it and follow up
+                  by email or phone.
+                </FormFollowUp>
+              ) : (
+                <p className="mt-4 text-sm text-[var(--color-ll-accent)]" role="status">
+                  Thank you—your application has been recorded (demo: connect a backend
+                  or form service to process submissions).
+                </p>
+              )
             ) : null}
             <button
               type="submit"
@@ -390,6 +398,19 @@ export function ScholarshipPage() {
             >
               {submitting ? "Submitting…" : "Submit application"}
             </button>
+            <p className="mt-3 text-xs leading-relaxed text-neutral-500 sm:text-sm">
+              Scholarship awards follow the{" "}
+              <Link
+                to="/terms"
+                className="font-semibold text-[var(--color-ll-accent)] hover:underline"
+              >
+                enrollment terms
+              </Link>
+              .
+            </p>
+            <PrivacyNote>
+              We use application details only to review your request and follow up.
+            </PrivacyNote>
           </form>
         </section>
       </div>

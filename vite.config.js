@@ -3,6 +3,9 @@ import path from "node:path";
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+import { handleGoogleFormHttp } from "./server/googleFormSubmit.mjs";
+import { handleAnalyticsHttp } from "./server/analyticsStore.mjs";
+import { handleCertificateHttp } from "./server/certificateLookup.mjs";
 
 function pagesBase() {
   return process.env.GITHUB_ACTIONS === "true"
@@ -56,11 +59,82 @@ function contactSheetsHeadInjection(mode) {
   };
 }
 
+function googleFormApiPlugin(mode) {
+  const attach = (server) => {
+    const fileEnv = loadEnv(mode, process.cwd(), "");
+    const mailerUrl = (
+      process.env.GOOGLE_CONFIRMATION_MAILER_URL ||
+      fileEnv.GOOGLE_CONFIRMATION_MAILER_URL ||
+      ""
+    ).trim();
+    const mailerSecret = (
+      process.env.CONFIRMATION_MAIL_SECRET ||
+      fileEnv.CONFIRMATION_MAIL_SECRET ||
+      ""
+    ).trim();
+    server.middlewares.use("/api/google-form", (req, res) => {
+      handleGoogleFormHttp(req, res, { mailerUrl, mailerSecret });
+    });
+  };
+
+  return {
+    name: "google-form-api",
+    configureServer: attach,
+    configurePreviewServer: attach,
+  };
+}
+
+function certificateApiPlugin(mode) {
+  const attach = (server) => {
+    const fileEnv = loadEnv(mode, process.cwd(), "");
+    const webAppUrl = (
+      process.env.GOOGLE_CERTIFICATES_WEBAPP_URL ||
+      fileEnv.GOOGLE_CERTIFICATES_WEBAPP_URL ||
+      ""
+    ).trim();
+    server.middlewares.use("/api/certificates", (req, res) => {
+      handleCertificateHttp(req, res, { webAppUrl });
+    });
+  };
+
+  return {
+    name: "certificate-api",
+    configureServer: attach,
+    configurePreviewServer: attach,
+  };
+}
+
+function analyticsApiPlugin(mode) {
+  const attach = (server) => {
+    const fileEnv = loadEnv(mode, process.cwd(), "");
+    const statsKey = (process.env.STATS_ACCESS_KEY || fileEnv.STATS_ACCESS_KEY || "").trim();
+    server.middlewares.use("/api/analytics", (req, res) => {
+      handleAnalyticsHttp(req, res, {
+        allowOpenDev: mode !== "production",
+        statsKey,
+      });
+    });
+  };
+
+  return {
+    name: "analytics-api",
+    configureServer: attach,
+    configurePreviewServer: attach,
+  };
+}
+
 export default defineConfig(({ mode }) => ({
   // Only use a subpath when building in GitHub Actions. If VITE_BASE_PATH is set in your
   // shell from testing Pages, local dev would otherwise load scripts from the wrong URL → blank page.
   base: pagesBase(),
-  plugins: [react(), tailwindcss(), contactSheetsHeadInjection(mode)],
+  plugins: [
+    react(),
+    tailwindcss(),
+    contactSheetsHeadInjection(mode),
+    googleFormApiPlugin(mode),
+    certificateApiPlugin(mode),
+    analyticsApiPlugin(mode),
+  ],
   build: {
     /** No `.map` files in production — avoids exposing original source structure. */
     sourcemap: false,

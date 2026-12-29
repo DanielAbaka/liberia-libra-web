@@ -10,6 +10,18 @@ const DEFAULT_HERO_IMAGE_ALT =
 /** Optional per-slide `imageSrc` / `imageAlt` / `imageObjectClass` (Tailwind object-*). */
 export const HERO_SLIDES = [
   {
+    id: "6",
+    imageSrc: "/hero/slide-6.jpg",
+    imageAlt:
+      "Cohort 6 ICT students in black suits and blue congratulations sashes with medals, posing at graduation in front of a Liberia Libra backdrop.",
+    imageObjectClass:
+      "object-cover object-[50%_38%] min-[480px]:object-[50%_36%] md:object-center",
+    eyebrow: "ICT — cohort 6",
+    headline: "Cohort 6 ICT students graduation",
+    subtext:
+      "Libra ICT learners celebrate completing their training, with medals, sashes, and a shared milestone in digital skills.",
+  },
+  {
     id: "1",
     eyebrow: "Liberia Libra Incorporated",
     headline: "Libra Training Cohort 5 certificates program",

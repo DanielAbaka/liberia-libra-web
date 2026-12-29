@@ -1,0 +1,51 @@
+/** Program-track cohort photos shown on the About page, in cohort order. */
+export const PROGRAM_TRACK_COHORTS = [
+  {
+    id: "cohort-1",
+    cohort: 1,
+    src: "/about/cohorts/cohort-1.jpg",
+    alt: "Cohort 1 learners in white Libra shirts holding certificates outside the Libra Group of Companies building.",
+    caption: "Cohort 1 learners with certificates after program completion.",
+    objectClass: "object-cover object-[center_72%]",
+  },
+  {
+    id: "cohort-2",
+    cohort: 2,
+    src: "/about/cohorts/cohort-2.jpg",
+    alt: "Cohort 2 graduates in formal attire holding certificates indoors at a completion gathering.",
+    caption: "Cohort 2 graduates displaying certificates at completion.",
+    objectClass: "object-cover object-[center_42%]",
+  },
+  {
+    id: "cohort-3",
+    cohort: 3,
+    src: "/about/cohorts/cohort-3.jpg",
+    alt: "Cohort 3 learners in white program shirts seated together at an indoor gathering.",
+    caption: "Cohort 3 learners in program shirts at a training gathering.",
+    objectClass: "object-cover object-[center_28%]",
+  },
+  {
+    id: "cohort-4",
+    cohort: 4,
+    src: "/about/cohorts/cohort-4.jpg",
+    alt: "Cohort 4 graduates posing indoors with certificates, floral decorations, and completion ribbons.",
+    caption: "Cohort 4 graduates with certificates at the completion ceremony.",
+    objectClass: "object-cover object-center",
+  },
+  {
+    id: "cohort-5",
+    cohort: 5,
+    src: "/about/cohorts/cohort-5.jpg",
+    alt: "Cohort 5 graduates with certificates, medals, and Liberia Libra sashes in front of a branded backdrop.",
+    caption: "Cohort 5 graduates with certificates in front of the Liberia Libra backdrop.",
+    objectClass: "object-cover object-[center_58%]",
+  },
+  {
+    id: "cohort-6",
+    cohort: 6,
+    src: "/about/cohorts/cohort-6.jpg",
+    alt: "Cohort 6 ICT students in black suits and blue congratulations sashes with medals at graduation.",
+    caption: "Cohort 6 ICT students at graduation.",
+    objectClass: "object-cover object-center",
+  },
+];

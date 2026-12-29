@@ -3,14 +3,6 @@
  */
 export const SCHOLARSHIP_DONORS = [
   {
-    id: "1",
-    name: "Martin K. N. Kollie Foundation",
-    role: "Exiled Liberian Activist · Liberia",
-    bio: "Supports vocational and ICT pathways for young Liberians. Structured scholarships help ensure talent—not income—decides who advances.",
-    initials: "MK",
-    photo: "scholarship/martin-kollie-foundation.png",
-  },
-  {
     id: "2",
     name: "Hon. Clarence H. Cole",
     role: "Distinguished patron · Liberia",

@@ -8,6 +8,10 @@ import {
   toGoogleFormFullPageUrl,
 } from "../lib/googleFormEmbed.js";
 import { submitContactToSheet } from "../lib/submitContactToSheet.js";
+import { COMPANY_CONTACT, MAP_EMBED_URL, MAP_LINK_URL } from "../data/companyContact.js";
+import { ContactPhoneLinks } from "../components/ContactPhoneLinks.jsx";
+import { FormFollowUp, formSubmitErrorMessage } from "../components/FormFollowUp.jsx";
+import { PrivacyNote } from "../components/PrivacyNote.jsx";
 
 /** Google Form share link (forms.gle or docs.google.com/.../viewform). Embeds on Contact; leave "" to use the built-in form + Apps Script → Sheet instead. */
 const GOOGLE_CONTACT_FORM_URL = "";
@@ -16,16 +20,12 @@ function errorMessage(code) {
   switch (code) {
     case "not_configured":
       return "This form is not connected yet. Please email us directly or try again later.";
-    case "network":
-      return "We could not reach the server. Check your connection and try again.";
     case "forbidden":
       return "Form configuration error. Please contact us by email.";
-    case "validation":
-      return "Please fill in your name and email.";
     case "busy":
       return "Too many requests. Please wait a moment and try again.";
     default:
-      return "Something went wrong. Please try again or email us directly.";
+      return formSubmitErrorMessage(code);
   }
 }
 
@@ -34,7 +34,7 @@ export function ContactPage() {
   const googleFormFullPage = toGoogleFormFullPageUrl(GOOGLE_CONTACT_FORM_URL);
 
   const [submitting, setSubmitting] = useState(false);
-  /** @type {{ type: 'success' } | { type: 'no_sheet' } | { type: 'error', code: string } | null} */
+  /** @type {{ type: 'success', confirmation?: object, emailSent?: boolean } | { type: 'no_sheet' } | { type: 'error', code: string } | null} */
   const [feedback, setFeedback] = useState(null);
 
   async function handleSubmit(e) {
@@ -52,12 +52,16 @@ export function ContactPage() {
     setSubmitting(true);
 
     if (isGoogleFormDirectConfigured()) {
-      try {
-        await submitGoogleFormDirect(fields);
-        setFeedback({ type: "success" });
+      const result = await submitGoogleFormDirect(fields);
+      if (result.ok) {
+        setFeedback({
+          type: "success",
+          confirmation: result.confirmation || null,
+          emailSent: Boolean(result.emailSent),
+        });
         form.reset();
-      } catch {
-        setFeedback({ type: "error", code: "network" });
+      } else {
+        setFeedback({ type: "error", code: result.error || "unknown" });
       }
       setSubmitting(false);
       return;
@@ -104,6 +108,12 @@ export function ContactPage() {
               </span>
             </li>
             <li>
+              <strong className="text-neutral-900">Phone</strong>
+              <div className="mt-1">
+                <ContactPhoneLinks />
+              </div>
+            </li>
+            <li>
               <strong className="text-neutral-900">Email</strong>
               <br />
               <a
@@ -116,20 +126,29 @@ export function ContactPage() {
             <li>
               <strong className="text-neutral-900">Hours</strong>
               <br />
-              <span className="text-neutral-600">
-                Mon–Fri 8:00–17:00 · Sat 9:00–14:00
-              </span>
+              <span className="text-neutral-600">{COMPANY_CONTACT.hoursDisplay}</span>
             </li>
           </ul>
           <div className="mt-6 overflow-hidden rounded-2xl border border-neutral-200/90 bg-white shadow-card sm:mt-8">
             <iframe
-              title="Map of Monrovia, Liberia"
+              title="Map of Liberia Libra office adjacent to Aminata Filling Station, Caldwell Road, Monrovia"
               className="h-52 w-full border-0 min-[400px]:h-60 sm:h-64"
               loading="lazy"
               referrerPolicy="strict-origin-when-cross-origin"
               allowFullScreen
-              src="https://www.google.com/maps?q=Monrovia%20Liberia&output=embed"
+              src={MAP_EMBED_URL}
             />
+            <p className="border-t border-neutral-200/90 px-3 py-2 text-xs text-neutral-600 sm:px-4 sm:text-sm">
+              Adjacent Aminata Filling Station, Caldwell Road.{" "}
+              <a
+                href={MAP_LINK_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-[var(--color-ll-accent)] hover:underline"
+              >
+                Open in Maps
+              </a>
+            </p>
           </div>
         </div>
 
@@ -161,115 +180,121 @@ export function ContactPage() {
           ) : null}
 
           {!googleFormEmbed ? (
-          <form
-            onSubmit={handleSubmit}
-            className="rounded-2xl border border-neutral-200/90 bg-white p-4 shadow-card sm:p-6"
-          >
-            <div className="space-y-3 sm:space-y-4">
-              <div>
-                <label
-                  htmlFor="name"
-                  className="block text-xs font-medium text-neutral-900 sm:text-sm"
-                >
-                  Name *
-                </label>
-                <input
-                  id="name"
-                  name="name"
-                  required
-                  disabled={submitting}
-                  className="mt-1 w-full min-h-11 rounded-xl border border-neutral-200 bg-neutral-50/80 px-3 py-2.5 text-base text-neutral-900 outline-none transition focus:border-[var(--color-ll-accent)] focus:ring-2 focus:ring-[var(--color-ll-accent)]/20 enabled:hover:border-neutral-300 sm:text-sm disabled:opacity-60"
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor="email"
-                  className="block text-xs font-medium text-neutral-900 sm:text-sm"
-                >
-                  Email *
-                </label>
-                <input
-                  id="email"
-                  name="email"
-                  type="email"
-                  required
-                  autoComplete="email"
-                  disabled={submitting}
-                  className="mt-1 w-full min-h-11 rounded-xl border border-neutral-200 bg-neutral-50/80 px-3 py-2.5 text-base text-neutral-900 outline-none transition focus:border-[var(--color-ll-accent)] focus:ring-2 focus:ring-[var(--color-ll-accent)]/20 enabled:hover:border-neutral-300 sm:text-sm disabled:opacity-60"
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor="phone"
-                  className="block text-xs font-medium text-neutral-900 sm:text-sm"
-                >
-                  Phone *
-                </label>
-                <input
-                  id="phone"
-                  name="phone"
-                  type="tel"
-                  required
-                  autoComplete="tel"
-                  disabled={submitting}
-                  className="mt-1 w-full min-h-11 rounded-xl border border-neutral-200 bg-neutral-50/80 px-3 py-2.5 text-base text-neutral-900 outline-none transition focus:border-[var(--color-ll-accent)] focus:ring-2 focus:ring-[var(--color-ll-accent)]/20 enabled:hover:border-neutral-300 sm:text-sm disabled:opacity-60"
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor="message"
-                  className="block text-xs font-medium text-neutral-900 sm:text-sm"
-                >
-                  Message *
-                </label>
-                <textarea
-                  id="message"
-                  name="message"
-                  required
-                  rows={5}
-                  disabled={submitting}
-                  className="mt-1 w-full rounded-xl border border-neutral-200 bg-neutral-50/80 px-3 py-2.5 text-base text-neutral-900 outline-none transition focus:border-[var(--color-ll-accent)] focus:ring-2 focus:ring-[var(--color-ll-accent)]/20 enabled:hover:border-neutral-300 sm:text-sm disabled:opacity-60"
-                />
-              </div>
-            </div>
-            {feedback?.type === "error" ? (
-              <p className="mt-4 text-sm text-red-600" role="alert">
-                {errorMessage(feedback.code)}
-              </p>
-            ) : null}
-            {feedback?.type === "success" ? (
-              <p className="mt-4 text-sm text-[var(--color-ll-accent)]" role="status">
-                Thank you — your message was saved. We’ll get back to you soon.
-              </p>
-            ) : null}
-            {feedback?.type === "no_sheet" ? (
-              <p className="mt-4 text-sm text-neutral-600" role="status">
-                Configure{" "}
-                <code className="rounded bg-neutral-100 px-1 py-0.5 text-xs">
-                  src/config/googleFormDirect.js
-                </code>{" "}
-                for Google Forms POST, or add{" "}
-                <code className="rounded bg-neutral-100 px-1 py-0.5 text-xs">
-                  VITE_GOOGLE_SHEETS_WEBAPP_URL
-                </code>{" "}
-                for the Apps Script sheet. For now, please email{" "}
-                <a
-                  href="mailto:liberialibrainc@gmail.com"
-                  className="font-semibold text-[var(--color-ll-accent)] hover:underline"
-                >
-                  liberialibrainc@gmail.com
-                </a>{" "}
-                with your message so we can respond.
-              </p>
-            ) : null}
-            <button
-              type="submit"
-              disabled={submitting}
-              className="mt-5 w-full min-h-11 rounded-xl bg-[var(--color-ll-accent)] py-3 text-sm font-semibold text-white shadow-lg shadow-[var(--color-ll-accent)]/30 transition hover:brightness-110 hover:shadow-xl enabled:active:scale-[0.99] disabled:opacity-70 sm:mt-6 sm:w-auto sm:px-8"
+            <form
+              onSubmit={handleSubmit}
+              className="rounded-2xl border border-neutral-200/90 bg-white p-4 shadow-card sm:p-6"
             >
-              {submitting ? "Sending…" : "Send message"}
-            </button>
-          </form>
+              <div className="space-y-3 sm:space-y-4">
+                <div>
+                  <label
+                    htmlFor="name"
+                    className="block text-xs font-medium text-neutral-900 sm:text-sm"
+                  >
+                    Name *
+                  </label>
+                  <input
+                    id="name"
+                    name="name"
+                    required
+                    disabled={submitting}
+                    className="mt-1 w-full min-h-11 rounded-xl border border-neutral-200 bg-neutral-50/80 px-3 py-2.5 text-base text-neutral-900 outline-none transition focus:border-[var(--color-ll-accent)] focus:ring-2 focus:ring-[var(--color-ll-accent)]/20 enabled:hover:border-neutral-300 sm:text-sm disabled:opacity-60"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="email"
+                    className="block text-xs font-medium text-neutral-900 sm:text-sm"
+                  >
+                    Email *
+                  </label>
+                  <input
+                    id="email"
+                    name="email"
+                    type="email"
+                    required
+                    autoComplete="email"
+                    disabled={submitting}
+                    className="mt-1 w-full min-h-11 rounded-xl border border-neutral-200 bg-neutral-50/80 px-3 py-2.5 text-base text-neutral-900 outline-none transition focus:border-[var(--color-ll-accent)] focus:ring-2 focus:ring-[var(--color-ll-accent)]/20 enabled:hover:border-neutral-300 sm:text-sm disabled:opacity-60"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="phone"
+                    className="block text-xs font-medium text-neutral-900 sm:text-sm"
+                  >
+                    Phone *
+                  </label>
+                  <input
+                    id="phone"
+                    name="phone"
+                    type="tel"
+                    required
+                    autoComplete="tel"
+                    disabled={submitting}
+                    className="mt-1 w-full min-h-11 rounded-xl border border-neutral-200 bg-neutral-50/80 px-3 py-2.5 text-base text-neutral-900 outline-none transition focus:border-[var(--color-ll-accent)] focus:ring-2 focus:ring-[var(--color-ll-accent)]/20 enabled:hover:border-neutral-300 sm:text-sm disabled:opacity-60"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="message"
+                    className="block text-xs font-medium text-neutral-900 sm:text-sm"
+                  >
+                    Message *
+                  </label>
+                  <textarea
+                    id="message"
+                    name="message"
+                    required
+                    rows={5}
+                    disabled={submitting}
+                    className="mt-1 w-full rounded-xl border border-neutral-200 bg-neutral-50/80 px-3 py-2.5 text-base text-neutral-900 outline-none transition focus:border-[var(--color-ll-accent)] focus:ring-2 focus:ring-[var(--color-ll-accent)]/20 enabled:hover:border-neutral-300 sm:text-sm disabled:opacity-60"
+                  />
+                </div>
+              </div>
+              {feedback?.type === "error" ? (
+                <p className="mt-4 text-sm text-red-600" role="alert">
+                  {errorMessage(feedback.code)}
+                </p>
+              ) : null}
+              {feedback?.type === "success" ? (
+                <FormFollowUp
+                  confirmation={feedback.confirmation}
+                  emailSent={feedback.emailSent}
+                >
+                  Thank you — your message was received. We’ll get back to you soon.
+                </FormFollowUp>
+              ) : null}
+              {feedback?.type === "no_sheet" ? (
+                <p className="mt-4 text-sm text-neutral-600" role="status">
+                  Configure{" "}
+                  <code className="rounded bg-neutral-100 px-1 py-0.5 text-xs">
+                    src/config/googleFormDirect.js
+                  </code>{" "}
+                  for Google Forms POST, or add{" "}
+                  <code className="rounded bg-neutral-100 px-1 py-0.5 text-xs">
+                    VITE_GOOGLE_SHEETS_WEBAPP_URL
+                  </code>{" "}
+                  for the Apps Script sheet. For now, please email{" "}
+                  <a
+                    href="mailto:liberialibrainc@gmail.com"
+                    className="font-semibold text-[var(--color-ll-accent)] hover:underline"
+                  >
+                    liberialibrainc@gmail.com
+                  </a>{" "}
+                  with your message so we can respond.
+                </p>
+              ) : null}
+              <PrivacyNote>
+                We use your name, email, phone, and message only to respond to you.
+              </PrivacyNote>
+              <button
+                type="submit"
+                disabled={submitting}
+                className="mt-5 w-full min-h-11 rounded-xl bg-[var(--color-ll-accent)] py-3 text-sm font-semibold text-white shadow-lg shadow-[var(--color-ll-accent)]/30 transition hover:brightness-110 hover:shadow-xl enabled:active:scale-[0.99] disabled:opacity-70 sm:mt-6 sm:w-auto sm:px-8"
+              >
+                {submitting ? "Sending…" : "Send message"}
+              </button>
+            </form>
           ) : null}
         </div>
       </div>

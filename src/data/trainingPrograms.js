@@ -1,4 +1,11 @@
+import { NEXT_COHORT_START } from "./trainingMilestones.js";
+
 /** @typedef {{ label: string, date: string }} TrainingKeyDate */
+
+const NEXT_COHORT_KEY_DATE = {
+  label: "Next cohort start",
+  date: NEXT_COHORT_START.date,
+};
 
 /**
  * @typedef {{ src: string, alt: string }} TrainingCoverImage
@@ -33,7 +40,7 @@ export const TRAINING_PROGRAMS = [
       alt: "Students in a computer lab working at desktops with Liberia Libra on screen during ICT training",
     },
     summary:
-      "One track covering everyday digital productivity and a practical web presence—labs, guided projects, and cohort-based milestones.",
+      "ICT training for beginner, intermediate, and advanced learners, in person or online depending on the course.",
     curriculum: [
       "Beginner Certificate Courses:",
       "Computer Fundamentals & Office Productivity",
@@ -69,17 +76,18 @@ export const TRAINING_PROGRAMS = [
       "UI/UX Design & Product Design",
       "IT Project Management & Digital Transformation",
     ],
-    cost: `Materials fees and any toolkit deposits are confirmed at enrollment; scholarships and sponsor placements may apply.
-
-Registrations: US$15.00
-Fees: Beginner = US$60/ Intermediate = US$75/ Advanced = US$90
-Open to beginners and professionals needing foundational or advanced skills.
-First Installment Payment: 50% of course fees to start`,
-    keyDates: [],
+    cost: `Category: B-Beginner / I-Intermediate / A-Advanced
+Duration: 16 Weeks/32 Training Sessions
+Registrations: US$25
+Fees: B = US$60 / I = US$75 / A = US$90
+For beginners and professionals needing foundational or advanced skills.
+First Installment Payment: 50% of course fees to start
+Graduation and other activities: US$65`,
+    keyDates: [NEXT_COHORT_KEY_DATE],
     durationBlock: {
-      headline: "12 Weeks/24 Training Sessions",
+      headline: "16 Weeks/32 Training Sessions",
       summary:
-        "Intensive workshop blocks on Monday, Wednesday, and Friday / Tuesday and Thursday with afternoon sessions; Calendar aligns with tool and materials readiness—details at enrollment.",
+        "3 hours per week in-person/online, depending on the course and available training mode. Each student may select only one schedule/section per course.",
     },
   },
   {
@@ -91,7 +99,7 @@ First Installment Payment: 50% of course fees to start`,
       alt: "Cosmetology trainees practicing beauty skills during an outdoor vocational session",
     },
     summary:
-      "Hands-on trades training in the workshop: garment work from tools to small-batch output, plus supervised electrical fundamentals.",
+      "Hands-on vocational certificate training in the workshop, including cosmetology, catering, interior decoration, and garment making.",
     curriculum: [
       "Vocational Certificate Courses:",
       "Cosmetology & Beauty Therapy",
@@ -103,18 +111,18 @@ First Installment Payment: 50% of course fees to start`,
       "Shoe Making & Leather Works",
       "Soap Making & TieDie Making",
     ],
-    cost: `Materials fees and any toolkit deposits are confirmed at enrollment; scholarships and sponsor placements may apply.
-
-Registrations: US$15.00
-Fees: US$100.00
+    cost: `Category: Vocational Certificate
+Duration: 16 Weeks/48 Training Sessions
+Registrations: US$25
+Fees: US$80
 Open to beginners and professionals developing core foundational skills.
-First Installment Payment: 50% of course fees to start`,
-    keyDates: [],
+First Installment Payment: 50% of course fees to start
+Graduation and other activities: US$65`,
+    keyDates: [NEXT_COHORT_KEY_DATE],
     durationBlock: {
-      headline: "24 Weeks/52 Training Sessions",
+      headline: "16 Weeks/48 Training Sessions",
       summary:
-        "Intensive workshop blocks on Monday, Wednesday, and Friday with afternoon sessions; mandatory safety briefings before tool use. Calendar aligns with tool and materials readiness—details at enrollment.",
-      calendarWeekdays: [1, 3, 5],
+        "12 hours per week in-person only. Each student may select only one schedule/section per course.",
     },
   },
   {
@@ -126,31 +134,33 @@ First Installment Payment: 50% of course fees to start`,
       alt: "Team of Liberia Libra staff and partners posing in front of a branded banner at an outdoor event",
     },
     summary:
-      "Build supervisor confidence and delivery discipline in one track—people leadership plus practical project habits for non-specialists.",
+      "Professional certificate training for workplace communication, leadership, employability, and related digital skills.",
     curriculum: [
       "Professional Certificate Courses:",
-      "Customer Service & Communication Skills",
-      "Entrepreneurship & Business Development Skills",
-      "Job Readiness & Employability Skills",
-      "Project Management Fundamentals",
+      "Digital Customer Service & Communication Skills",
+      "Digital Entrepreneurship & Business Development Skills",
+      "Digital Job Readiness & Employability Skills",
+      "Digital Project Management Fundamentals",
       "Digital Literacy for Professionals",
-      "Leadership & Team Management Skills",
-      "Time Management & Workplace Productivity",
-      "Financial Literacy & Budgeting Skills",
+      "Digital Leadership & Team Management Skills",
+      "Digital Time Management & Workplace Productivity",
+      "Digital Financial Literacy & Budgeting Skills",
       "Public Speaking & Presentation Skills",
       "Workplace Ethics & Professional Conduct",
+      "Data Analysis & Business Intelligence",
     ],
-    cost: `Materials fees and any toolkit deposits are confirmed at enrollment; scholarships and sponsor placements may apply.
-
-Registrations: US$15.00
-Fees: US$100.00
-Open to beginners and professionals seeking professional skill development.
-First Installment Payment: 50% of course fees to start`,
-    keyDates: [],
+    cost: `Category: Professional Certificate
+Duration: 16 Weeks/32 Training Sessions
+Registrations: US$25
+Fees: US$150
+For beginners and professionals seeking professional skill development.
+First Installment Payment: 50% of course fees to start
+Graduation and other activities: US$65`,
+    keyDates: [NEXT_COHORT_KEY_DATE],
     durationBlock: {
-      headline: "12 Weeks/24 Training Sessions",
+      headline: "16 Weeks/32 Training Sessions",
       summary:
-        "Intensive workshop blocks on Tuesday and Thursday with afternoon sessions; Calendar aligns with tool and materials readiness—details at enrollment.",
+        "4 hours per week in-person/online, depending on the course and available training mode. Each student may select only one schedule/section per course.",
     },
   },
 ];
@@ -245,7 +255,7 @@ export function trainingSessionPatternsByTrack(programs) {
   const out = [];
   for (const p of programs) {
     if (!p.durationBlock) continue;
-    const workshopLine = p.durationBlock.summary.split(";")[0].trim();
+    const workshopLine = p.durationBlock.summary.split(".")[0].trim();
     out.push({
       programId: p.id,
       programTitle: p.title,

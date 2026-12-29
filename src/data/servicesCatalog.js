@@ -46,7 +46,7 @@ export const SERVICES_CATALOG = [
       "Media Buying & Advertising Placement",
       "Crisis Communication Strategy",
       "Website Content & SEO Guidance",
-      "InternalCommunication Strategy Development",
+      "Internal Communication Strategy Development",
       "Training in Media & Communication Skills",
       "AND More.",
     ],

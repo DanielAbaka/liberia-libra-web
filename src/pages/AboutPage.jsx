@@ -1,12 +1,15 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { ProgramTrackSection } from "../components/ProgramTrackSection.jsx";
+import { TestimoniesSection } from "../components/TestimoniesSection.jsx";
 
 /** Optional `photo` / `photoObjectPosition` (Tailwind classes, e.g. `object-[50%_18%]`) */
 const TEAM = [
   {
     name: "Daniel Abaka",
-    role: "Founder/Executive Director",
-    photo: "/team/daniel-abaka.png",
+    role: "Founder & Executive Director",
+    photo: "/team/daniel-abaka.png?v=2",
+    photoObjectPosition: "object-[50%_16%]",
     bio: "Sets strategic direction, stewards the organization's vision, and leads senior partnerships, governance, and long-term growth.",
   },
   {
@@ -30,50 +33,48 @@ const TEAM = [
   },
   {
     name: "Peter Barclay",
-    role: "Operations Coordinator",
+    role: "ICT & Media Coordinator",
     photo: "/team/peter-barclay.png",
     bio: "Coordinates logistics, vendor relationships, and day-to-day program delivery.",
   },
   {
     name: "Naomi Dweh",
-    role: "Administrative Assistant",
+    role: "Business Coordinator",
     photo: "/team/naomi-dweh.png",
     photoObjectPosition: "object-[50%_18%]",
     bio: "Supports scheduling, records, and day-to-day administrative coordination across teams.",
   },
   {
     name: "Mark D. Wreh",
-    role: "Office Technical Assistant",
+    role: "ICT & Operation Officer",
     photo: "/team/mark-d-wreh.png",
     photoObjectPosition: "object-top",
     bio: "Supports office systems, devices, and day-to-day technical tasks for staff and programs.",
   },
   {
-    name: "Francess J. Diah",
-    role: "Office Assistant",
-    photo: "/team/francess-j-diah.png",
-    photoObjectPosition: "object-top",
+    name: "Aliyah Toe",
+    role: "Admin & Front Office Coordinator",
+    photo: "/team/aliyah-toe.png",
+    photoObjectPosition: "object-[50%_18%]",
     bio: "Supports front-desk coordination, office correspondence, and day-to-day administrative tasks for staff and visitors.",
   },
   {
     name: "Julie Siah Johnney",
-    role: "Vocational Instructor - Cosmetology",
+    role: "Trainer - Cosmetology",
     photo: "/team/julie-siah-johnney.png",
     photoObjectPosition: "object-[50%_22%]",
     bio: "Leads practical cosmetology instruction and supports learners with salon-ready techniques, safety standards, and client care skills.",
   },
   {
-    name: "Morris Jallah",
-    role: "Vocational Instructor - Interior Decoration",
-    photo: "/team/morris-jallah.png",
-    photoObjectPosition: "object-[50%_16%]",
-    bio: "Leads practical interior decoration training and supports learners in space styling, finishing techniques, and design presentation skills.",
+    name: "Emmanuel D. Blamoh",
+    role: "Trainer - Event Decoration",
+    photo: "/team/emmanuel-d-blamoh.png",
+    photoObjectPosition: "object-[50%_18%]",
+    bio: "Leads practical event decoration training and supports learners in space styling, finishing techniques, and design presentation skills.",
   },
   {
-    name: "Ruth Karbiah",
-    role: "Vocational Instructor - General Catering",
-    photo: "/team/ruth-karbiah.png",
-    photoObjectPosition: "object-[50%_16%]",
+    name: "Machenme Kenneh",
+    role: "Trainer - General Catering",
     bio: "Leads practical general catering instruction and supports learners in food preparation, hygiene standards, and service delivery skills.",
   },
   {
@@ -82,6 +83,32 @@ const TEAM = [
     photo: "/team/betty-a-m-flahn.png",
     photoObjectPosition: "object-[50%_18%]",
     bio: "Advises on business strategy, growth planning, and program-market alignment to strengthen organizational impact and sustainability.",
+  },
+  {
+    name: "Jennifer Blamo",
+    role: "Custodian",
+    photo: "/team/jennifer-blamo.png",
+    photoObjectPosition: "object-[50%_18%]",
+    bio: "Maintains clean, safe training and office spaces so staff, learners, and visitors can work in an orderly environment.",
+  },
+  {
+    name: "Kelvin F. Sheriff",
+    role: "Training Coordinator",
+    photo: "/team/kelvin-f-sheriff.png",
+    photoObjectPosition: "object-[50%_18%]",
+    bio: "Coordinates training schedules, learner support, and day-to-day program delivery across tracks.",
+  },
+  {
+    name: "Dearest Kennedy",
+    role: "Trainer - Tie-dye & Soap Making",
+    photo: "/team/dearest-kennedy.png",
+    photoObjectPosition: "object-[50%_16%]",
+    bio: "Leads practical tie-dye and soap making instruction and supports learners with safe production, finishing, and presentation skills.",
+  },
+  {
+    name: "Prince Bannerman",
+    role: "ICT Trainer Assistant",
+    bio: "Supports ICT trainers in lab sessions, learner practice, and day-to-day classroom technical assistance.",
   },
 ];
 
@@ -348,6 +375,9 @@ export function AboutPage() {
           ))}
         </ul>
       </section>
+
+      <ProgramTrackSection />
+      <TestimoniesSection />
     </div>
   );
 }
