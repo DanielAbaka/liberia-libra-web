@@ -61,6 +61,13 @@ export function PrivacyPage() {
               office register.
             </li>
             <li>
+              Libra FREE Event registration: full name, email, phone, and
+              optional organization. The office reviews applications before
+              issuing a QR ticket. Selected participants receive an email with
+              the ticket number and QR code. A ticket check can show the
+              participant name, event, and ticket status.
+            </li>
+            <li>
               Libra assistant: questions you type in the on-site assistant are
               answered in your browser from published information. They are not
               sent to the office unless you choose Contact, WhatsApp, or email.
@@ -72,9 +79,10 @@ export function PrivacyPage() {
           <h2 className="text-lg font-semibold text-[#1a1a4b]">How we use it</h2>
           <p className="text-sm leading-relaxed text-neutral-700 sm:text-base">
             We use this information to reply to inquiries, process training
-            interest, review scholarship applications, send a confirmation copy
-            to the email address you submit, and follow up about our programs
-            and services. Anonymous page views help us see which pages people
+            interest, review scholarship applications, review free-event
+            registrations, issue free-event tickets,
+            send a confirmation copy to the email address you submit, and follow
+            up about our programs and services. Anonymous page views help us see which pages people
             use. We do not sell personal information.
           </p>
         </section>
@@ -84,7 +92,8 @@ export function PrivacyPage() {
           <p className="text-sm leading-relaxed text-neutral-700 sm:text-base">
             Website forms are submitted to Google Forms so our team can review
             responses. Graduate certificate records used for public checks are
-            kept in a private Google Sheet. Google processes that data under its
+            kept in a private Google Sheet. Free-event registrations and QR
+            tickets are kept in a private office register. Google processes that data under its
             own terms. We keep submissions for as long as needed to respond,
             administer training or scholarships, and meet ordinary record-keeping
             needs.

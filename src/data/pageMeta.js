@@ -1,4 +1,5 @@
 import { getBlogPostBySlug } from "./blogPosts.js";
+import { findFreeEvent } from "./freeEvents.js";
 
 export const SITE_URL = "https://www.libraincorporated.com";
 export const SITE_NAME = "Liberia Libra Incorporated";
@@ -82,6 +83,16 @@ export const PAGE_META = {
     description:
       "Check a Liberia Libra certificate number or contact the office to confirm a graduate record.",
   },
+  "/events": {
+    title: `Libra FREE Event | ${SITE_NAME}`,
+    description:
+      "See upcoming free Liberia Libra events, register online, and receive a QR ticket after the office selects your application.",
+  },
+  "/events/verify": {
+    title: `QR ticket verification | ${SITE_NAME}`,
+    description:
+      "Scan or enter a Libra FREE Event ticket number to check approval. The attendance officer marks entry with the event code.",
+  },
   "/stats": {
     title: `Visitor stats | ${SITE_NAME}`,
     description: "Anonymous page-view counts for the Liberia Libra website.",
@@ -91,6 +102,20 @@ export const PAGE_META = {
 export function getPageMeta(pathname) {
   const path = pathname.replace(/\/+$/, "") || "/";
   if (PAGE_META[path]) return PAGE_META[path];
+
+  if (path.startsWith("/events/") && path !== "/events/verify") {
+    const event = findFreeEvent(path.slice("/events/".length));
+    if (event) {
+      return {
+        title: `${event.title} | ${SITE_NAME}`,
+        description: event.summary || event.description,
+      };
+    }
+    return {
+      title: `Free event | ${SITE_NAME}`,
+      description: PAGE_META["/events"].description,
+    };
+  }
 
   if (path.startsWith("/blog/")) {
     const post = getBlogPostBySlug(path.slice("/blog/".length));

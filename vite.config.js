@@ -6,6 +6,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { handleGoogleFormHttp } from "./server/googleFormSubmit.mjs";
 import { handleAnalyticsHttp } from "./server/analyticsStore.mjs";
 import { handleCertificateHttp } from "./server/certificateLookup.mjs";
+import { handleEventsHttp } from "./server/eventTickets.mjs";
 
 function pagesBase() {
   return process.env.GITHUB_ACTIONS === "true"
@@ -104,6 +105,36 @@ function certificateApiPlugin(mode) {
   };
 }
 
+function eventsApiPlugin(mode) {
+  const attach = (server) => {
+    const fileEnv = loadEnv(mode, process.cwd(), "");
+    const webAppUrl = (
+      process.env.GOOGLE_EVENTS_WEBAPP_URL ||
+      fileEnv.GOOGLE_EVENTS_WEBAPP_URL ||
+      ""
+    ).trim();
+    const staffKey = (
+      process.env.EVENTS_STAFF_KEY ||
+      fileEnv.EVENTS_STAFF_KEY ||
+      ""
+    ).trim();
+    server.middlewares.use("/api/events", (req, res) => {
+      handleEventsHttp(req, res, {
+        webAppUrl,
+        staffKey,
+        allowOpenDev: mode !== "production",
+        allowLocalStore: true,
+      });
+    });
+  };
+
+  return {
+    name: "events-api",
+    configureServer: attach,
+    configurePreviewServer: attach,
+  };
+}
+
 function analyticsApiPlugin(mode) {
   const attach = (server) => {
     const fileEnv = loadEnv(mode, process.cwd(), "");
@@ -133,6 +164,7 @@ export default defineConfig(({ mode }) => ({
     contactSheetsHeadInjection(mode),
     googleFormApiPlugin(mode),
     certificateApiPlugin(mode),
+    eventsApiPlugin(mode),
     analyticsApiPlugin(mode),
   ],
   build: {

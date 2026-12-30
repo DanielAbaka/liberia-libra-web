@@ -70,6 +70,13 @@ export const FAQS = [
     link: { to: "/training", label: "Training programs" },
   },
   {
+    id: "free-event",
+    question: "How do I register for a Libra FREE Event?",
+    answer:
+      "Open Libra FREE Event, choose an upcoming free event, and submit the registration form. The office reviews applications. Selected participants receive an email with the ticket number and QR code. Arrive 30 minutes before the event time to check in. After the check-in time, entry is not allowed. The attendance officer marks the ticket once with the event code, so it cannot be used again.",
+    link: { to: "/events", label: "View free events" },
+  },
+  {
     id: "certificate",
     question: "How can an employer verify a certificate?",
     answer:

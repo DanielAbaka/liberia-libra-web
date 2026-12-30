@@ -14,6 +14,9 @@ import { FaqPage } from "./pages/FaqPage.jsx";
 import { PayPage } from "./pages/PayPage.jsx";
 import { TermsPage } from "./pages/TermsPage.jsx";
 import { CertificatesPage } from "./pages/CertificatesPage.jsx";
+import { EventsPage } from "./pages/EventsPage.jsx";
+import { EventDetailPage } from "./pages/EventDetailPage.jsx";
+import { EventVerifyPage } from "./pages/EventVerifyPage.jsx";
 import { BlogPostPage } from "./pages/BlogPostPage.jsx";
 import { StatsPage } from "./pages/StatsPage.jsx";
 import { NotFoundPage } from "./pages/NotFoundPage.jsx";
@@ -37,6 +40,9 @@ export default function App() {
         <Route path="pay" element={<PayPage />} />
         <Route path="terms" element={<TermsPage />} />
         <Route path="certificates" element={<CertificatesPage />} />
+        <Route path="events" element={<EventsPage />} />
+        <Route path="events/verify" element={<EventVerifyPage />} />
+        <Route path="events/:slug" element={<EventDetailPage />} />
         <Route path="stats" element={<StatsPage />} />
       </Route>
     </Routes>

@@ -61,6 +61,22 @@ export function Footer() {
             </li>
             <li>
               <Link
+                to="/events"
+                className="text-neutral-700 hover:text-[var(--color-ll-accent)]"
+              >
+                Libra FREE Event
+              </Link>
+            </li>
+            <li>
+              <Link
+                to="/events/verify"
+                className="text-neutral-700 hover:text-[var(--color-ll-accent)]"
+              >
+                QR ticket check
+              </Link>
+            </li>
+            <li>
+              <Link
                 to="/scholarship"
                 className="text-neutral-700 hover:text-[var(--color-ll-accent)]"
               >

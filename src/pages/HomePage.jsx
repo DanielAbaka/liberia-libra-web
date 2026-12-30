@@ -82,6 +82,32 @@ export function HomePage() {
         </div>
       </section>
 
+      <section className="border-t border-neutral-200/80 bg-[var(--color-ll-page)] px-3 py-12 sm:px-6 sm:py-16">
+        <div className="mx-auto max-w-[1120px] rounded-2xl border border-neutral-200/90 bg-white p-6 shadow-card sm:p-8">
+          <p className="text-[0.65rem] font-bold uppercase tracking-wider text-[#5a7a2e] sm:text-xs">
+            Community
+          </p>
+          <h2 className="mt-2 font-[family-name:var(--font-display)] text-xl font-bold leading-tight text-[#1a1a4b] min-[400px]:text-2xl sm:text-3xl">
+            Libra FREE Event
+          </h2>
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-neutral-600 sm:text-base">
+            See upcoming free Liberia Libra events, register online, and receive
+            a QR ticket after the office selects your application.
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link to="/events" className={btnPrimary}>
+              View free events
+            </Link>
+            <Link
+              to="/events/verify"
+              className="inline-flex min-h-10 min-w-[44px] items-center justify-center rounded-full border border-neutral-300 bg-white px-4 py-2 text-xs font-semibold text-[#1a1a4b] no-underline transition hover:border-[var(--color-ll-accent)] hover:text-[var(--color-ll-accent)] active:scale-[0.98] min-[400px]:min-h-11 min-[400px]:px-5 min-[400px]:py-2.5 min-[400px]:text-sm sm:px-6"
+            >
+              Verify a QR ticket
+            </Link>
+          </div>
+        </div>
+      </section>
+
       <section className="border-y border-neutral-200/80 bg-[var(--color-ll-page)] px-3 py-12 sm:px-6 sm:py-16">
         <div className="mx-auto max-w-[1120px]">
           <h2 className="font-[family-name:var(--font-display)] text-xl font-bold leading-tight text-[#1a1a4b] min-[400px]:text-2xl sm:text-3xl">

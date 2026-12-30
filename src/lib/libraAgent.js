@@ -293,6 +293,7 @@ function resolveLibraQuestion(question, context = {}) {
   const askingCertificate = hasPhrase(q, ["certificate", "verify", "graduate"]);
   const askingService = hasPhrase(q, ["quote", "consult", "consultancy", "desktop publishing", "dtp", "media service", "ict service"]);
   const askingSheet = hasPhrase(q, ["information sheet", "brochure", "pdf", "download"]);
+  const askingFreeEvent = hasPhrase(q, ["free event", "libra free", "qr ticket", "event ticket", "upcoming event"]);
   const askingFree = hasPhrase(q, ["free training", "free ict", "free class"]);
   const askingExpect = hasPhrase(q, ["expectation", "attendance", "rule"]);
 
@@ -406,6 +407,14 @@ function resolveLibraQuestion(question, context = {}) {
       "sheet",
       "You can download the official Liberia Libra information sheet from the Training page. It lists programs, fees, enrollment, payment options, and services.",
       { to: "/training", label: "Open training" }
+    );
+  }
+
+  if (askingFreeEvent) {
+    return reply(
+      "free-event",
+      "Open Libra FREE Event to see upcoming free events and register. The office reviews applications. Selected participants receive an email with the ticket number and QR code. Arrive 30 minutes before the event time to check in. After the check-in time, entry is not allowed.",
+      { to: "/events", label: "View free events" }
     );
   }
 
