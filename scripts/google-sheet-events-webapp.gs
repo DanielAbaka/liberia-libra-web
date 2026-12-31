@@ -127,7 +127,7 @@ function registerTicket(payload) {
   var event = findEvent(payload.eventId);
   var name = cleanText(payload.name, 80);
   var email = cleanText(payload.email, 120).toLowerCase();
-  var phone = cleanText(payload.phone, 40);
+  var phone = normalizeLiberiaPhone(payload.phone);
   var organization = cleanText(payload.organization, 80);
   if (!event || !name || !email || !phone) {
     return jsonOut({ ok: false, error: event ? "validation" : "not_found" });
@@ -428,6 +428,22 @@ function cleanText(value, max) {
     .trim()
     .replace(/\s+/g, " ")
     .slice(0, max);
+}
+
+function normalizeLiberiaPhone(raw) {
+  var digits = String(raw || "").replace(/\D/g, "");
+  if (!digits) return "";
+  if (digits.indexOf("00231") === 0) digits = digits.slice(2);
+  if (digits.indexOf("2310") === 0 && digits.length === 13) {
+    digits = "231" + digits.slice(4);
+  }
+  if (digits.indexOf("0") === 0 && digits.length === 10) {
+    digits = "231" + digits.slice(1);
+  }
+  if (digits.length === 9) {
+    digits = "231" + digits;
+  }
+  return /^231[2-9]\d{8}$/.test(digits) ? digits : "";
 }
 
 function formatDateValue(value) {

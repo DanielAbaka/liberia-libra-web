@@ -47,6 +47,8 @@ export function formSubmitErrorMessage(code) {
   switch (code) {
     case "validation":
       return "Please check the required fields and try again.";
+    case "phone":
+      return "Enter a valid Liberian phone number, for example +231 777 000 031.";
     case "rejected":
       return "We could not confirm this submission. Please try again, or contact us on WhatsApp.";
     case "network":

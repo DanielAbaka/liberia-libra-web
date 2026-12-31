@@ -32,6 +32,11 @@ import {
 import { FormFollowUp, formSubmitErrorMessage } from "../components/FormFollowUp.jsx";
 import { PrivacyNote } from "../components/PrivacyNote.jsx";
 import {
+  PHONE_HINT,
+  normalizeLiberiaPhone,
+  sanitizePhoneInput,
+} from "../lib/phoneNumber.js";
+import {
   DATED_PROGRAM_MILESTONES,
   NEXT_COHORT_START,
   NEXT_COHORT_START_NOTE,
@@ -317,6 +322,11 @@ export function TrainingPage() {
   async function handleSubmit(e) {
     e.preventDefault();
     const isIct = enrollProgramId === "ict-track";
+    const phone = form.phone.trim() ? normalizeLiberiaPhone(form.phone) : "";
+    if (form.phone.trim() && !phone) {
+      setEnrollError("phone");
+      return;
+    }
 
     if (isIct && isGoogleIctEnrollmentConfigured()) {
       setEnrollError(null);
@@ -331,7 +341,7 @@ export function TrainingPage() {
           trainingCourse: form.trainingCourse,
           fullName: form.fullName.trim(),
           email: form.email.trim(),
-          phone: form.phone.trim(),
+          phone,
           message: form.message.trim(),
         });
         if (result.ok) {
@@ -360,7 +370,7 @@ export function TrainingPage() {
           course: form.vocationalCourse,
           fullName: form.fullName.trim(),
           email: form.email.trim(),
-          phone: form.phone.trim(),
+          phone,
           message: form.message.trim(),
         });
         if (result.ok) {
@@ -389,7 +399,7 @@ export function TrainingPage() {
           course: form.professionalCourse,
           fullName: form.fullName.trim(),
           email: form.email.trim(),
-          phone: form.phone.trim(),
+          phone,
           message: form.message.trim(),
         });
         if (result.ok) {
@@ -1184,11 +1194,15 @@ export function TrainingPage() {
                   id="pre-phone"
                   name="phone"
                   type="tel"
+                  inputMode="tel"
                   autoComplete="tel"
+                  placeholder="+231 777 000 031"
+                  maxLength={22}
                   value={form.phone}
-                  onChange={(e) => updateField("phone", e.target.value)}
+                  onChange={(e) => updateField("phone", sanitizePhoneInput(e.target.value))}
                   className="mt-1 w-full min-h-11 rounded-lg border border-neutral-300 px-3 py-2.5 text-base outline-none focus:border-[var(--color-ll-accent)] sm:text-sm"
                 />
+                <p className="mt-1 text-xs text-neutral-500">{PHONE_HINT}</p>
               </div>
               <div>
                 <label htmlFor="pre-message" className="block text-xs font-medium sm:text-sm">

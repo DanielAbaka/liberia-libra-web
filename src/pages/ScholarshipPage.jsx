@@ -12,6 +12,12 @@ import {
 } from "../config/googleFormScholarship.js";
 import { FormFollowUp, formSubmitErrorMessage } from "../components/FormFollowUp.jsx";
 import { PrivacyNote } from "../components/PrivacyNote.jsx";
+import {
+  PHONE_ERROR,
+  PHONE_HINT,
+  normalizeLiberiaPhone,
+  sanitizePhoneInput,
+} from "../lib/phoneNumber.js";
 
 const inputClass =
   "mt-1 w-full min-h-11 rounded-xl border border-neutral-200 bg-neutral-50/80 px-3 py-2.5 text-base text-neutral-900 outline-none transition focus:border-[var(--color-ll-accent)] focus:ring-2 focus:ring-[var(--color-ll-accent)]/20 sm:text-sm";
@@ -58,6 +64,11 @@ export function ScholarshipPage() {
     setSubmitError(null);
     const formEl = e.currentTarget;
     const fd = new FormData(formEl);
+    const phone = normalizeLiberiaPhone(fd.get("phone"));
+    if (!phone) {
+      setSubmitError("phone");
+      return;
+    }
 
     if (isGoogleScholarshipConfigured()) {
       setSubmitting(true);
@@ -68,7 +79,7 @@ export function ScholarshipPage() {
         const result = await submitGoogleScholarshipDirect({
           fullName: String(fd.get("name") || "").trim(),
           email: String(fd.get("email") || "").trim(),
-          phone: String(fd.get("phone") || "").trim(),
+          phone,
           dateOfBirth: String(fd.get("dateOfBirth") || "").trim(),
           gender: SCHOLARSHIP_GENDER_FOR_GOOGLE[genderKey] ?? genderKey,
           county: String(fd.get("county") || "").trim(),
@@ -232,10 +243,17 @@ export function ScholarshipPage() {
                     id="sch-phone"
                     name="phone"
                     type="tel"
+                    inputMode="tel"
                     required
                     autoComplete="tel"
+                    placeholder="+231 777 000 031"
+                    maxLength={22}
+                    onInput={(e) => {
+                      e.currentTarget.value = sanitizePhoneInput(e.currentTarget.value);
+                    }}
                     className={inputClass}
                   />
+                  <p className="mt-1 text-xs text-neutral-500">{PHONE_HINT}</p>
                 </div>
               </div>
               <div className="grid gap-3 min-[480px]:grid-cols-2 min-[480px]:gap-4">

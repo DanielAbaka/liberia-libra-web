@@ -12,6 +12,12 @@ import { COMPANY_CONTACT, MAP_EMBED_URL, MAP_LINK_URL } from "../data/companyCon
 import { ContactPhoneLinks } from "../components/ContactPhoneLinks.jsx";
 import { FormFollowUp, formSubmitErrorMessage } from "../components/FormFollowUp.jsx";
 import { PrivacyNote } from "../components/PrivacyNote.jsx";
+import {
+  PHONE_ERROR,
+  PHONE_HINT,
+  normalizeLiberiaPhone,
+  sanitizePhoneInput,
+} from "../lib/phoneNumber.js";
 
 /** Google Form share link (forms.gle or docs.google.com/.../viewform). Embeds on Contact; leave "" to use the built-in form + Apps Script → Sheet instead. */
 const GOOGLE_CONTACT_FORM_URL = "";
@@ -24,6 +30,8 @@ function errorMessage(code) {
       return "Form configuration error. Please contact us by email.";
     case "busy":
       return "Too many requests. Please wait a moment and try again.";
+    case "phone":
+      return PHONE_ERROR;
     default:
       return formSubmitErrorMessage(code);
   }
@@ -42,10 +50,15 @@ export function ContactPage() {
     setFeedback(null);
     const form = e.currentTarget;
     const fd = new FormData(form);
+    const phone = normalizeLiberiaPhone(fd.get("phone"));
+    if (!phone) {
+      setFeedback({ type: "error", code: "phone" });
+      return;
+    }
     const fields = {
       name: String(fd.get("name") || "").trim(),
       email: String(fd.get("email") || "").trim(),
-      phone: String(fd.get("phone") || "").trim(),
+      phone,
       message: String(fd.get("message") || "").trim(),
     };
 
@@ -228,11 +241,18 @@ export function ContactPage() {
                     id="phone"
                     name="phone"
                     type="tel"
+                    inputMode="tel"
                     required
                     autoComplete="tel"
+                    placeholder="+231 777 000 031"
+                    maxLength={22}
                     disabled={submitting}
+                    onInput={(e) => {
+                      e.currentTarget.value = sanitizePhoneInput(e.currentTarget.value);
+                    }}
                     className="mt-1 w-full min-h-11 rounded-xl border border-neutral-200 bg-neutral-50/80 px-3 py-2.5 text-base text-neutral-900 outline-none transition focus:border-[var(--color-ll-accent)] focus:ring-2 focus:ring-[var(--color-ll-accent)]/20 enabled:hover:border-neutral-300 sm:text-sm disabled:opacity-60"
                   />
+                  <p className="mt-1 text-xs text-neutral-500">{PHONE_HINT}</p>
                 </div>
                 <div>
                   <label

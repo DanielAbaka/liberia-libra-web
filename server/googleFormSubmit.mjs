@@ -10,6 +10,7 @@ import {
   buildApplicantConfirmation,
   sendApplicantConfirmation,
 } from "./applicantConfirmation.mjs";
+import { normalizeLiberiaPhone } from "../src/lib/phoneNumber.js";
 
 const MAX_FIELD = 8000;
 
@@ -24,7 +25,7 @@ const FORMS = {
       phone: "entry.214850024",
       message: "entry.255019433",
     },
-    required: ["name", "email", "message"],
+    required: ["name", "email", "phone", "message"],
   },
   scholarship: {
     actionUrl:
@@ -138,6 +139,16 @@ export async function submitAndConfirmGoogleForm(payload, options = {}) {
     if (!cleaned[key]) {
       return { ok: false, error: "validation" };
     }
+  }
+
+  if (cleaned.phone) {
+    const phone = normalizeLiberiaPhone(cleaned.phone);
+    if (!phone) {
+      return { ok: false, error: "validation" };
+    }
+    cleaned.phone = phone;
+  } else if (formId === "contact" || formId === "scholarship") {
+    return { ok: false, error: "validation" };
   }
 
   const body = new URLSearchParams();

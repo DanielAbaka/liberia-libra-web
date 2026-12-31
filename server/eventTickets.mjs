@@ -16,6 +16,7 @@ import {
   normalizeTicketStatus,
   ticketAllowsEntry,
 } from "../src/data/freeEvents.js";
+import { normalizeLiberiaPhone } from "../src/lib/phoneNumber.js";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const TICKET_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -100,7 +101,7 @@ function validateRegistration(input) {
   const eventId = normalizeEventId(input?.eventId);
   const name = cleanText(input?.name, 80);
   const email = cleanText(input?.email, 120).toLowerCase();
-  const phone = cleanText(input?.phone, 40);
+  const phone = normalizeLiberiaPhone(input?.phone);
   const organization = cleanText(input?.organization, 80);
 
   if (!eventId || !name || !email || !phone) {
